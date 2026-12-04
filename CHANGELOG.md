@@ -5,6 +5,7 @@ All notable changes to the Frame extension. Versions match `package.json` and th
 ## Unreleased
 
 - **Firefox data consent.** The Firefox manifest now lists what the signed-in features send as optional data-collection categories (authentication information and browsing activity), still with no required collection. Choosing *Sign in* on Firefox asks you to allow them first; declining keeps you signed out, and turning them off in `about:addons` signs the extension out on that device. Firefox 140 or newer is required, the first version with this consent.
+- **Privacy page, December 3, 2026.** PRIVACY.md now says the extension also runs in private windows, mentions the Global Privacy Control header and tracking-parameter rules, and has a Your rights section. The effective date is December 3, 2026, and it lists the Frame Labs Inc. mailing address.
 - **Privacy page.** PRIVACY.md has an effective date, names Frame Labs Inc., sends privacy questions to privacy@frameprivacy.com, and includes the Chrome Web Store Limited Use statement.
 
 ## 0.3.1 (2026-11-02)
