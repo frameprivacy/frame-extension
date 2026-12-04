@@ -194,6 +194,6 @@ Stack: [WXT](https://wxt.dev/) 0.21, TypeScript, React, Vitest. The popup and op
 ## Links
 
 - Firefox: [addons.mozilla.org/firefox/addon/frame-privacy](https://addons.mozilla.org/en-US/firefox/addon/frame-privacy/)
-- Website: [frameprivacy.com](https://frameprivacy.com) · [Privacy policy](https://frameprivacy.com/privacy) · [Help](https://frameprivacy.com/help) · [Contact](https://frameprivacy.com/contact)
+- Website: [frameprivacy.com](https://frameprivacy.com) · [Privacy policy](https://frameprivacy.com/privacy-policy) · [Help](https://frameprivacy.com/help) · [Contact](https://frameprivacy.com/contact)
 - Brand: [frameprivacy.com/brand](https://frameprivacy.com/brand)
 - Support: [support@frameprivacy.com](mailto:support@frameprivacy.com) or a [GitHub issue](https://github.com/frameprivacy/frame-extension/issues)
