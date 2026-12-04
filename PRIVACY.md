@@ -1,6 +1,6 @@
 # Privacy
 
-Effective December 3, 2026 · Frame Labs Inc. · [privacy@frameprivacy.com](mailto:privacy@frameprivacy.com)
+Effective December 3, 2026 · Frame Labs Inc. · [privacy@framelabs.ca](mailto:privacy@framelabs.ca)
 
 The Frame browser extension is made by Frame Labs Inc., a corporation incorporated in Alberta, Canada. Mailing address: 1122 3 St SE, Ste 1906 #499, Calgary, AB T2G 0E7, Canada. This page covers the Frame browser extension. The Frame website and service are covered by the [Frame privacy policy](https://frameprivacy.com/privacy-policy).
 
@@ -55,7 +55,7 @@ Each permission and why it is needed is listed in the [README](README.md#permiss
 
 ## Your rights
 
-Without an account the extension holds nothing about you on our side. With an account, the account and alias data described above is covered by the Frame privacy policy, which explains how to access, correct, export or delete it (Settings on frameprivacy.com, or privacy@frameprivacy.com) and how to complain to the Office of the Privacy Commissioner of Canada, the Office of the Information and Privacy Commissioner of Alberta or, in Quebec, the Commission d’accès à l’information. We answer requests within 30 days.
+Without an account the extension holds nothing about you on our side. With an account, the account and alias data described above is covered by the Frame privacy policy, which explains how to access, correct, export or delete it (Settings on frameprivacy.com, or privacy@framelabs.ca) and how to complain to the Office of the Privacy Commissioner of Canada, the Office of the Information and Privacy Commissioner of Alberta or, in Quebec, the Commission d’accès à l’information. We answer requests within 30 days.
 
 ## Chrome Web Store
 
@@ -67,4 +67,4 @@ When this page changes, the date at the top changes and the change is listed in 
 
 ## Contact
 
-Privacy questions or a concern: [privacy@frameprivacy.com](mailto:privacy@frameprivacy.com). Other help: [support@frameprivacy.com](mailto:support@frameprivacy.com).
+Privacy questions or a concern: [privacy@framelabs.ca](mailto:privacy@framelabs.ca). Other help: [support@frameprivacy.com](mailto:support@frameprivacy.com).
