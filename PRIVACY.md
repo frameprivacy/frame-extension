@@ -2,7 +2,7 @@
 
 Effective November 3, 2026 · Frame Labs Inc. · [privacy@frameprivacy.com](mailto:privacy@frameprivacy.com)
 
-The Frame browser extension is made by Frame Labs Inc., a corporation incorporated in Alberta, Canada. This page covers the Frame browser extension. The Frame website and service are covered by the [Frame privacy policy](https://frameprivacy.com/privacy-policy).
+The Frame browser extension is made by Frame Labs Inc., a corporation incorporated in Alberta, Canada. Mailing address: 1122 3 St SE, Ste 1906 #499, Calgary, AB T2G 0E7, Canada. This page covers the Frame browser extension. The Frame website and service are covered by the [Frame privacy policy](https://frameprivacy.com/privacy-policy).
 
 ## Short version
 
