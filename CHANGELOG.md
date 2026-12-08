@@ -4,6 +4,7 @@ All notable changes to the Frame extension. Versions match `package.json` and th
 
 ## Unreleased
 
+- **Dependencies.** Patch and minor updates for Geist, Instrument Serif, ESLint, typescript-eslint, Vitest, and the React type definitions. `minimatch` is pinned to 11.0.11 and `cross-spawn` to 7.1.2. TypeScript stays on 6. TypeScript 7 is a new major, and this toolchain is verified on 6.
 - **Score gauge.** The popup and options page draw the Privacy Score as the same three-quarter gauge as the Frame dashboard. Area names match the exposure report: Data brokers and Connection.
 - **Layout and type.** The lockup is 24px tall, the minimum on the brand page. The "not offered" count sits with its label. Long site names wrap instead of crowding the Remove button. Focus rings use steel. Errors use the same critical color as the Frame app. The footer links to the privacy policy.
 - **Privacy notice, December 8, 2026.** PRIVACY.md now says that signing in records the browser, the extension id, the permissions you approved, and last use, and that disconnecting the extension in Settings revokes it. This matches the Frame privacy policy updated the same day.
