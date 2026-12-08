@@ -159,6 +159,9 @@ export function ExtensionScreen({ variant }: { variant: 'popup' | 'options' }) {
                 <a href="https://frameprivacy.com" target="_blank" rel="noreferrer">
                   frameprivacy.com
                 </a>
+                <a href="https://frameprivacy.com/privacy-policy" target="_blank" rel="noreferrer">
+                  {t('Privacy policy')}
+                </a>
               </div>
             </footer>
           </>

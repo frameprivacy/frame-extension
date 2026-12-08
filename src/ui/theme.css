@@ -54,7 +54,7 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid var(--steel);
   outline-offset: 2px;
 }
 
@@ -91,7 +91,7 @@ button:disabled {
 
 .mark {
   display: block;
-  height: 22px;
+  height: 24px;
   width: auto;
 }
 
@@ -203,7 +203,7 @@ button:disabled {
   display: block;
   width: 100%;
   height: 100%;
-  transform: rotate(-90deg);
+  transform: rotate(135deg);
 }
 
 .ring-center {
@@ -223,22 +223,19 @@ button:disabled {
 }
 
 .ring-empty {
-  color: var(--faint);
-  font-size: 22px;
-  font-weight: 500;
-  line-height: 1;
+  display: block;
+  width: 14px;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.58);
 }
 
 .ring-of {
   margin-top: 4px;
-  color: var(--faint);
-  font-size: 8px;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 10px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-}
-
-.options-body .ring-of {
-  font-size: 9px;
 }
 
 .score-caption,
@@ -517,7 +514,8 @@ button:disabled {
 
 .footer-links {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   margin-top: 10px;
 }
 
@@ -557,7 +555,8 @@ button.text-link {
 .hosts li {
   display: flex;
   align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
   font-size: 13px;
@@ -568,15 +567,21 @@ button.text-link {
 }
 
 .hosts li span:first-child {
-  flex: 1;
+  flex: 1 1 160px;
+  min-width: min(100%, 10rem);
   font-weight: 500;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 .pill {
+  flex: 0 0 auto;
   color: var(--muted);
   font-size: 12px;
   font-weight: 400;
+}
+
+.hosts li .text-link {
+  flex: 0 0 auto;
 }
 
 .permissions {
@@ -604,7 +609,7 @@ button.text-link {
 
 .error {
   margin: 10px 2px 0;
-  color: #f0d0d0;
+  color: #cf8a82;
   font-size: 12px;
   line-height: 1.4;
 }
@@ -616,8 +621,8 @@ button.text-link {
 .unavailable summary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: flex-start;
+  gap: 8px;
   padding: 12px 16px;
   border-radius: 18px;
   color: var(--muted);
@@ -632,6 +637,7 @@ button.text-link {
 
 .unavailable summary::after {
   content: '';
+  flex: 0 0 auto;
   width: 7px;
   height: 7px;
   margin-left: auto;
@@ -709,7 +715,7 @@ button.text-link {
 .text-link:focus-visible,
 .footer a:focus-visible,
 .unavailable summary:focus-visible {
-  outline: 2px solid #e7eefc;
+  outline: 2px solid var(--steel);
   outline-offset: 2px;
 }
 
@@ -758,12 +764,13 @@ button.text-link {
 .alias-edit {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 12px;
 }
 
 .alias-input {
-  flex: 1;
+  flex: 1 1 180px;
   min-width: 0;
   height: 30px;
   padding: 0 12px;
@@ -781,8 +788,15 @@ button.text-link {
 }
 
 .alias-input:focus-visible {
-  outline: 2px solid #e7eefc;
+  outline: 2px solid var(--steel);
   outline-offset: 1px;
+}
+
+@media (pointer: coarse) {
+  .alias-input {
+    height: 36px;
+    font-size: 16px;
+  }
 }
 
 .alias-created {
@@ -884,7 +898,7 @@ button.text-link {
 }
 
 .alias-used summary:focus-visible {
-  outline: 2px solid #e7eefc;
+  outline: 2px solid var(--steel);
   outline-offset: 2px;
 }
 
