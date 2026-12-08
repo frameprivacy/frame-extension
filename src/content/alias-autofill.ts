@@ -18,7 +18,7 @@ const STYLE = `
   box-shadow: 0 1px 4px rgba(0,0,0,0.25); opacity: 0.92;
 }
 .badge:hover, .badge[aria-expanded="true"] { opacity: 1; border-color: rgba(255,255,255,0.45); }
-.badge:focus-visible, .menu button:focus-visible { outline: 2px solid #e7eefc; outline-offset: 2px; }
+.badge:focus-visible, .menu button:focus-visible { outline: 2px solid #8c99b4; outline-offset: 2px; }
 .badge svg { width: 100%; height: 100%; display: block; }
 .menu {
   position: fixed; width: ${MENU_WIDTH}px; max-height: 360px; overflow: auto; padding: 8px;
@@ -44,7 +44,7 @@ const STYLE = `
 .primary .sub { color: rgba(0,0,0,0.6); }
 .sep { height: 1px; margin: 8px 4px; background: rgba(255,255,255,0.1); }
 .status { margin: 8px 6px 2px; color: rgba(255,255,255,0.6); font-size: 12px; }
-.status.error { color: #f0d0d0; }
+.status.error { color: #cf8a82; }
 `;
 
 /** The Frame symbol (an F cut out of a rounded tile), drawn inline so pages never load a file from the extension. */

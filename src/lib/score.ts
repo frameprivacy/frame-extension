@@ -29,9 +29,9 @@ export function clampScore(score: number): number {
 
 const AREA_LABELS: Record<string, string> = {
   breaches: t('Breaches'),
-  brokers: t('Broker listings'),
-  data_brokers: t('Broker listings'),
-  network: t('Network'),
+  brokers: t('Data brokers'),
+  data_brokers: t('Data brokers'),
+  network: t('Connection'),
   footprint: t('Public footprint'),
 };
 
