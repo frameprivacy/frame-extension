@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { browser } from 'wxt/browser';
-import { ALIAS_LABEL_MAX, ALIAS_SITES_MAX, aliasSite, shortDate, sortForSite, usedOn, type Alias } from '../lib/aliases';
+import { ALIAS_LABEL_MAX, ALIAS_SITES_MAX, aliasSite, shortDate, sortForSite, usageDetail, usedOn, type Alias } from '../lib/aliases';
 import type { AliasAccess } from '../lib/messages';
 import { Switch } from './Switch';
 import { useAliases } from './useAliases';
@@ -439,15 +439,15 @@ function UsedOn({ alias, site }: { alias: Alias; site: string | null }) {
         {alias.usages.length >= ALIAS_SITES_MAX ? ` ${t('(Frame keeps the latest {max})', { max: ALIAS_SITES_MAX })}` : ''}
       </summary>
       <ul>
-        {alias.usages.map((usage) => (
-          <li key={usage.site}>
-            <span className={usage.site === site ? 'alias-site is-here' : 'alias-site'}>{usage.site}</span>
-            <span className="pill">
-              {usage.lastSeenAt ? t('Last seen {date}', { date: shortDate(usage.lastSeenAt, locale()) }) : ''}
-              {usage.timesSeen > 1 ? ` · ${plural(usage.timesSeen, '{n} time', '{n} times')}` : ''}
-            </span>
-          </li>
-        ))}
+        {alias.usages.map((usage) => {
+          const detail = usageDetail(usage);
+          return (
+            <li key={usage.site}>
+              <span className={usage.site === site ? 'alias-site is-here' : 'alias-site'}>{usage.site}</span>
+              {detail ? <span className="pill">{detail}</span> : null}
+            </li>
+          );
+        })}
       </ul>
     </details>
   );

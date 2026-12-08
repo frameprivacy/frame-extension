@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { setLocale } from './i18n';
 import {
   aliasErrorMessage,
   aliasSite,
@@ -9,6 +10,7 @@ import {
   parseAliasEnvelope,
   parseAliasList,
   sortForSite,
+  usageDetail,
   usedOn,
   type FieldHints,
 } from './aliases';
@@ -37,6 +39,18 @@ function hints(partial: Partial<FieldHints>): FieldHints {
 }
 
 describe('email aliases', () => {
+  afterEach(() => setLocale('en'));
+
+  it('describes where an alias was used without a stray separator', () => {
+    expect(usageDetail({ lastSeenAt: '2026-10-02T00:00:00.000Z', timesSeen: 2 })).toBe('Last seen Oct 2, 2026 · 2 times');
+    expect(usageDetail({ lastSeenAt: '2026-10-05T00:00:00.000Z', timesSeen: 1 })).toBe('Last seen Oct 5, 2026');
+    expect(usageDetail({ lastSeenAt: '', timesSeen: 3 })).toBe('3 times');
+    expect(usageDetail({ lastSeenAt: 'not-a-date', timesSeen: 4 })).toBe('4 times');
+    expect(usageDetail({ lastSeenAt: '', timesSeen: 1 })).toBe('');
+    setLocale('fr');
+    expect(usageDetail({ lastSeenAt: '', timesSeen: 2 })).toBe('2 fois');
+  });
+
   it('asks for the aliases scope on sign-in', () => {
     expect(FRAME_SCOPE).toBe('account exposure aliases');
     expect(hasAliasScope('account exposure aliases')).toBe(true);

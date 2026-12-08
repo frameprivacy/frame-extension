@@ -36,7 +36,9 @@ html:has(body.popup) {
 }
 
 body.popup {
+  /* 100% is the space inside the scrollbar. A fixed 380px is wider than that once the list scrolls, which adds a sideways bar and clips the switches. */
   width: 380px;
+  max-width: 100%;
   scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
 }
 
@@ -85,6 +87,7 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 16px;
   min-height: 32px;
 }
@@ -111,6 +114,25 @@ button:disabled {
 @media (max-width: 640px) {
   .display {
     font-size: 48px;
+  }
+}
+
+@media (max-width: 420px) {
+  .options-body {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+/* The gauge stays beside the title until the French title no longer fits. */
+@media (max-width: 340px) {
+  .options-body .score-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .options-body .score-copy {
+    width: 100%;
   }
 }
 
@@ -176,6 +198,7 @@ button:disabled {
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .score-band {
@@ -197,6 +220,8 @@ button:disabled {
 .ring {
   position: relative;
   flex: 0 0 auto;
+  /* The gauge rotates as a square. Hide that square's corners so they don't widen the page. The stroke stays inside the box. */
+  overflow: hidden;
 }
 
 .ring-svg {
@@ -340,6 +365,16 @@ button:disabled {
 
 .site-row {
   align-items: center;
+}
+
+.site-row > div,
+.row-copy {
+  min-width: 0;
+}
+
+.row-copy h3,
+.row-copy p {
+  overflow-wrap: anywhere;
 }
 
 .site-follow {
@@ -629,6 +664,10 @@ button.text-link {
   font-size: 13px;
   font-weight: 500;
   list-style: none;
+}
+
+.unavailable summary > span:first-child {
+  min-width: 0;
 }
 
 .unavailable summary::-webkit-details-marker {

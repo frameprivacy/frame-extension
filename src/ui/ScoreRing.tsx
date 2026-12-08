@@ -83,7 +83,7 @@ export function ScoreRing({ score, size = 96 }: { score: number | null; size?: n
           strokeLinecap="round"
           strokeDasharray={`${C * ARC} ${C}`}
         />
-        {target !== null ? (
+        {target !== null && shown > 0 ? (
           <circle
             cx="18"
             cy="18"

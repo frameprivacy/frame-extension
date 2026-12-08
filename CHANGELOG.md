@@ -4,6 +4,11 @@ All notable changes to the Frame extension. Versions match `package.json` and th
 
 ## Unreleased
 
+- **Popup width.** The popup stays inside the window when the protection list scrolls, so the switches are not pushed under a sideways scrollbar.
+- **Score of 0.** An empty arc no longer draws a dot at the start of the gauge. The count-up draws the arc only once it has length.
+- **Narrow options.** Long words in a protection's explanation wrap, so a narrow window does not clip the switch. The "not offered" label can shrink the same way. On a very narrow options page the score sits above its title, so "Score de confidentialité" stays on screen.
+- **Alias menu.** The button leaves when keyboard focus leaves the email field. Alt+Down opens the menu for an email field drawn inside a shadow root. On a narrow window the button and the menu stay on screen.
+- **Alias details.** A site with no usable date no longer shows a detail that starts with a separator.
 - **Score gauge.** The popup and options page draw the Privacy Score as the same three-quarter gauge as the Frame dashboard. Area names match the exposure report: Data brokers and Connection.
 - **Layout and type.** The lockup is 24px tall, the minimum on the brand page. The "not offered" count sits with its label. Long site names wrap instead of crowding the Remove button. Focus rings use steel. Errors use the same critical color as the Frame app. The footer links to the privacy policy.
 - **Privacy notice, December 8, 2026.** PRIVACY.md now says that signing in records the browser, the extension id, the permissions you approved, and last use, and that disconnecting the extension in Settings revokes it. This matches the Frame privacy policy updated the same day.

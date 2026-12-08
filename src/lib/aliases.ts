@@ -1,6 +1,6 @@
 import { NETWORK_ERROR, SESSION_ENDED } from './frame/errors';
 import { normalizeHost } from './settings';
-import { t } from './i18n';
+import { locale, plural, t } from './i18n';
 
 /** One site an alias was used on. Times are ISO strings from the Frame API. */
 export interface AliasUsage {
@@ -230,6 +230,13 @@ export function looksLikeEmailField(hints: FieldHints): boolean {
   const words = [hints.name, hints.id, hints.placeholder, hints.ariaLabel];
   if (words.some((word) => NOT_EMAIL.test(word))) return false;
   return words.some((word) => EMAIL_WORD.test(word));
+}
+
+/** The pill under one site an alias was used on. Empty when there is nothing to say. */
+export function usageDetail(usage: Pick<AliasUsage, 'lastSeenAt' | 'timesSeen'>): string {
+  const seen = shortDate(usage.lastSeenAt, locale());
+  const times = usage.timesSeen > 1 ? plural(usage.timesSeen, '{n} time', '{n} times') : '';
+  return [seen ? t('Last seen {date}', { date: seen }) : '', times].filter(Boolean).join(' · ');
 }
 
 /** Formats an ISO time for lists. Empty input gives an empty string. */

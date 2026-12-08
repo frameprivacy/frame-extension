@@ -103,17 +103,28 @@ export function startAliasAutofill(): void {
     frame = 0;
     if (!field || !field.isConnected) return hide();
     const rect = field.getBoundingClientRect();
-    if (rect.width < 60 || rect.height < 14 || rect.bottom < 0 || rect.top > window.innerHeight) {
+    const width = Math.min(MENU_WIDTH, Math.max(160, window.innerWidth - 16));
+    menu.style.width = `${width}px`;
+    const offscreen =
+      rect.width < 60 ||
+      rect.height < 14 ||
+      rect.bottom < 0 ||
+      rect.top > window.innerHeight ||
+      rect.right < 0 ||
+      rect.left > window.innerWidth;
+    if (offscreen) {
       badge.hidden = true;
-      menu.hidden = true;
+      closeMenu();
       return;
     }
     const size = Math.min(BADGE_SIZE, Math.max(16, rect.height - 6));
+    const badgeLeft = Math.max(8, Math.min(rect.right - size - 6, window.innerWidth - size - 8));
     badge.style.width = `${size}px`;
     badge.style.height = `${size}px`;
-    badge.style.left = `${Math.round(rect.right - size - 6)}px`;
+    badge.style.left = `${Math.round(badgeLeft)}px`;
     badge.style.top = `${Math.round(rect.top + (rect.height - size) / 2)}px`;
-    const left = Math.max(8, Math.min(rect.right - MENU_WIDTH, window.innerWidth - MENU_WIDTH - 8));
+    badge.hidden = false;
+    const left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
     const below = window.innerHeight - rect.bottom;
     menu.style.left = `${Math.round(left)}px`;
     if (below < 220 && rect.top > below) {
@@ -159,9 +170,10 @@ export function startAliasAutofill(): void {
     'focusin',
     (event) => {
       const target = event.composedPath()[0];
-      if (isOurs(event.target)) return cancelHide();
+      // From the page, a closed shadow retargets the event to the host. The path still names the real control.
+      if (isOurs(event.target) || (target instanceof Node && isOurs(target))) return cancelHide();
       if (target instanceof HTMLInputElement && isEmailField(target)) show(target);
-      else if (!menu.hidden) closeMenu();
+      else hide();
     },
     true,
   );
@@ -231,7 +243,8 @@ export function startAliasAutofill(): void {
   document.addEventListener(
     'keydown',
     (event) => {
-      if (event.key === 'ArrowDown' && event.altKey && field && event.target === field && menu.hidden) {
+      const target = event.composedPath()[0];
+      if (event.key === 'ArrowDown' && event.altKey && field && target === field && menu.hidden) {
         event.preventDefault();
         void openMenu();
       }
