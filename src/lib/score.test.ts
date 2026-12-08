@@ -22,7 +22,9 @@ describe('score bands', () => {
   });
 
   it('labels areas from the API', () => {
-    expect(areaLabel('brokers')).toBe('Broker listings');
+    expect(areaLabel('brokers')).toBe('Data brokers');
+    expect(areaLabel('data_brokers')).toBe('Data brokers');
+    expect(areaLabel('network')).toBe('Connection');
     expect(areaLabel('footprint')).toBe('Public footprint');
     expect(areaLabel('new_area')).toBe('New area');
     expect(areaLabel('')).toBe('Other');

@@ -11,6 +11,7 @@ export const FR: Readonly<Record<string, string>> = {
   'Frame does not make you anonymous, and it does not replace a VPN or a breach check.':
     'Frame ne vous rend pas anonyme et ne remplace ni un RPV ni une vérification des fuites.',
   'All settings': 'Tous les réglages',
+  'Privacy policy': 'Politique de confidentialité',
   'Waiting…': 'En attente…',
   'Sign in': 'Se connecter',
   'Sign out': 'Se déconnecter',
@@ -264,8 +265,8 @@ export const FR: Readonly<Record<string, string>> = {
   'Needs work': 'À améliorer',
   'At risk': 'À risque',
   Breaches: 'Fuites',
-  'Broker listings': 'Fiches chez les courtiers',
-  Network: 'Réseau',
+  'Data brokers': 'Courtiers en données',
+  Connection: 'Connexion',
   'Public footprint': 'Empreinte publique',
   Other: 'Autre',
   'WebRTC IP leak protection': 'Protection contre les fuites d’IP WebRTC',

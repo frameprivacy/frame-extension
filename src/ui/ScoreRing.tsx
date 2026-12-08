@@ -4,6 +4,8 @@ import { t } from '../lib/i18n';
 
 const R = 15.5;
 const C = 2 * Math.PI * R;
+/** The dashboard gauge is three quarters of the circle, with the gap at the bottom. */
+const ARC = 0.75;
 const DURATION = 1600;
 const DELAY = 250;
 
@@ -30,8 +32,8 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
- * Privacy Score ring, drawn like the one on the Frame dashboard: a faint track, a steel gradient arc with a round cap,
- * and a calm count up. `score` is null when Frame has not checked anything yet, and then the ring stays empty.
+ * Privacy Score gauge, drawn like the one on the Frame dashboard: a three-quarter track, a steel gradient
+ * arc with a round cap, and a calm count up. `score` is null when Frame has not checked anything yet, and then the arc stays empty.
  */
 export function ScoreRing({ score, size = 96 }: { score: number | null; size?: number }) {
   const id = useId().replace(/:/g, '');
@@ -70,8 +72,18 @@ export function ScoreRing({ score, size = 96 }: { score: number | null; size?: n
   return (
     <div className="ring" style={{ width: size, height: size }} role="img" aria-label={label}>
       <svg viewBox="0 0 36 36" className="ring-svg" aria-hidden="true">
-        <circle cx="18" cy="18" r={R} fill="none" stroke="#ffffff" strokeOpacity={0.07} strokeWidth="2.4" />
-        {target !== null && target > 0 ? (
+        <circle
+          cx="18"
+          cy="18"
+          r={R}
+          fill="none"
+          stroke="#ffffff"
+          strokeOpacity={0.07}
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeDasharray={`${C * ARC} ${C}`}
+        />
+        {target !== null ? (
           <circle
             cx="18"
             cy="18"
@@ -80,7 +92,7 @@ export function ScoreRing({ score, size = 96 }: { score: number | null; size?: n
             stroke={`url(#ring${id})`}
             strokeWidth="2.4"
             strokeLinecap="round"
-            strokeDasharray={`${(shown / 100) * C} ${C}`}
+            strokeDasharray={`${(shown / 100) * C * ARC} ${C}`}
           />
         ) : null}
         <defs>
@@ -92,7 +104,7 @@ export function ScoreRing({ score, size = 96 }: { score: number | null; size?: n
       </svg>
       <div className="ring-center" aria-hidden="true">
         {target === null ? (
-          <span className="ring-empty">–</span>
+          <span className="ring-empty" />
         ) : (
           <span className="ring-num" style={{ fontSize: size * 0.27 }}>
             {shown}

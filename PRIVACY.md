@@ -1,6 +1,6 @@
 # Privacy
 
-Effective December 3, 2026 · Frame Labs Inc. · [privacy@framelabs.ca](mailto:privacy@framelabs.ca)
+Effective December 8, 2026 · Frame Labs Inc. · [privacy@framelabs.ca](mailto:privacy@framelabs.ca)
 
 The Frame browser extension is made by Frame Labs Inc., a corporation incorporated in Alberta, Canada. Mailing address: 1122 3 St SE, Ste 1906 #499, Calgary, AB T2G 0E7, Canada. This page covers the Frame browser extension. The Frame website and service are covered by the [Frame privacy policy](https://frameprivacy.com/privacy-policy).
 
@@ -36,6 +36,8 @@ Signing in is optional. When you choose **Sign in**, the browser opens `https://
 | `POST /api/aliases/:id/usages` | Records that an alias was used on a site. |
 
 The account, score, and sign-in calls send nothing about the sites you browse. The alias calls send one site hostname (for example `shop.example`, without `www.`), and only when you act: when you make an alias for a site, or fill an existing alias on a site it has not been used on before. Frame keeps that hostname on the alias so you can see where you used it. Focusing an email field sends nothing; opening the alias menu loads your list of aliases. The page’s address, path, and contents are never sent. Full details are in [docs/auth.md](docs/auth.md).
+
+When you sign in, frameprivacy.com records the connection so you can see it and disconnect it in Settings, under Sign-in and security. The record is the browser and operating system (for example Chrome on macOS, not the full user agent), the extension id, the permissions you approved, and when the extension was last used. Disconnecting it there revokes the tokens right away. The extension does not store that record on the device. Your aliases, and the sites saved on them, stay in your account until you delete them or the account.
 
 ## What the page scripts do
 
