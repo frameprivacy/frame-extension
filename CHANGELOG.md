@@ -4,6 +4,8 @@ All notable changes to the Frame extension. Versions match `package.json` and th
 
 ## Unreleased
 
+- **Tracking-link exceptions.** A per-site exception now shows on that site’s subdomains, matching the network rule. Turning clean tracking links back on for a subdomain stores an override and applies a higher-priority rule, so the parent exception no longer blocks it.
+- **Popup and options.** Protection rows no longer repeat an On chip above every switch. Chips stay for Off, Locked by browser, Not offered, Not applied, and Paused on this site. The popup is tighter, scrolls inside Chrome’s popup height, and keeps the same light and dark surfaces.
 - **Dependencies.** ESLint 10.17, typescript-eslint 8.77, and `@types/react` 19.3.4. TypeScript stays on 6. TypeScript 7 is a new major, and typescript-eslint still requires a TypeScript below 6.1. `minimatch` stays pinned to 11.0.12 and `cross-spawn` to 7.1.2.
 - **Chrome, Firefox, and Safari.** Runtime capability checks cover `privacy`, `identity`, `browsingData`, `cookies`, `scripting`, `declarativeNetRequest`, `tabs`, and session storage. A missing API marks the matching protection as not offered instead of leaving a switch that does nothing. The Safari manifest no longer sets `incognito`, which Safari does not support. Forget this site on Safari falls back to the open host when `cookies.getAll({})` fails, and the leftover-subdomain line is translated.
 - **Popup and options.** Light and dark mode follow the browser, with Ink and Paper surfaces, Paper or Ink lockup, status chips, and anchored tooltips. The alias menu stays on screen on a narrow window.

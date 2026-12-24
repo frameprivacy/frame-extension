@@ -9,3 +9,5 @@ coverage/
 .env.*
 !.env.example
 safari-xcode/
+playwright-report/
+test-results/

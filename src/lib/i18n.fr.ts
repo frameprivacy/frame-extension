@@ -26,10 +26,10 @@ export const FR: Readonly<Record<string, string>> = {
     'Frame affiche un score dès qu’il a vérifié quelque chose pour votre compte.',
   'Preview data, not connected': 'Données d’aperçu, non connecté',
   Protections: 'Protections',
-  On: 'Activé',
   Off: 'Désactivé',
   'Not offered': 'Non offert',
-  Locked: 'Verrouillé',
+  'Locked by browser': 'Verrouillé par le navigateur',
+  'Paused on this site': 'En pause sur ce site',
   'Not applied': 'Non appliqué',
   'Score details': 'Détails du score',
   'Not offered by this browser': 'Non offert par ce navigateur',
@@ -57,6 +57,8 @@ export const FR: Readonly<Record<string, string>> = {
   'Saved for this site and its subdomains.': 'Enregistré pour ce site et ses sous-domaines.',
   'Follows your default for this site and its subdomains.':
     'Suit votre réglage par défaut pour ce site et ses sous-domaines.',
+  'Follows the tracking-link exception for {host}.':
+    'Suit l’exception de nettoyage des liens pour {host}.',
   'Clean tracking links for {host}': 'Nettoyer les liens de suivi pour {host}',
   'Forget {host}': 'Oublier {host}',
   'Clear cookies and site data for {host} on this device? You’ll be signed out of that site. This does not erase history, or data the site already kept on its servers. Storage on subdomains we can see is included. Chrome also clears cookies for the wider site. Open tabs drop session storage.':

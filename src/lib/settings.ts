@@ -135,20 +135,47 @@ export function setFingerprintHost(settings: Settings, host: string, enabled: bo
   return { ...settings, fingerprintHosts };
 }
 
-export function trackersEnabledForHost(settings: Settings, host: string): boolean {
-  const normalized = normalizeHost(host);
-  if (!normalized) return settings.stripTrackers;
-  if (Object.prototype.hasOwnProperty.call(settings.trackerHosts, normalized)) {
-    return settings.trackerHosts[normalized]!;
+/**
+ * The most specific tracking-link exception for this host, including a parent.
+ * `requestDomains` covers a host and its subdomains, so www.example.com follows
+ * an exception saved for example.com unless www.example.com has its own.
+ */
+export function trackerExceptionForHost(
+  settings: Settings,
+  host: string,
+): { host: string; enabled: boolean } | null {
+  let current = normalizeHost(host);
+  while (current) {
+    if (Object.prototype.hasOwnProperty.call(settings.trackerHosts, current)) {
+      return { host: current, enabled: settings.trackerHosts[current]! };
+    }
+    const dot = current.indexOf('.');
+    if (dot === -1) break;
+    current = current.slice(dot + 1);
   }
+  return null;
+}
+
+export function trackersEnabledForHost(settings: Settings, host: string): boolean {
+  const exception = trackerExceptionForHost(settings, host);
+  if (exception) return exception.enabled;
   return settings.stripTrackers;
+}
+
+function inheritedTrackerValue(settings: Settings, host: string): boolean {
+  const dot = host.indexOf('.');
+  if (dot === -1) return settings.stripTrackers;
+  return trackersEnabledForHost(settings, host.slice(dot + 1));
 }
 
 export function setTrackerHost(settings: Settings, host: string, enabled: boolean): Settings {
   const normalized = normalizeHost(host);
   if (!normalized) return settings;
   const trackerHosts = { ...settings.trackerHosts };
-  if (enabled === settings.stripTrackers) delete trackerHosts[normalized];
+  // Compare against the parent (or the default), not only the global default.
+  // Otherwise turning a subdomain back on after a parent exception would drop
+  // the override and leave the parent exception in force.
+  if (enabled === inheritedTrackerValue(settings, normalized)) delete trackerHosts[normalized];
   else trackerHosts[normalized] = enabled;
   return { ...settings, trackerHosts };
 }
