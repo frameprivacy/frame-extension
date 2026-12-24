@@ -1,5 +1,7 @@
 import { browser } from 'wxt/browser';
+import { detectCapabilities } from '../lib/capabilities';
 import { aggregateControls, lockForLevel, UNAVAILABLE_REASON, type ControlState } from '../lib/control';
+import { browserTarget } from '../lib/platform';
 import { privacyWrites, type PrivacyGroup, type PrivacyWrite } from '../lib/privacy-plan';
 import type { BooleanSettingId, Settings } from '../lib/settings';
 import { t } from '../lib/i18n';
@@ -14,6 +16,17 @@ export async function applyPrivacySettings(
   settings: Settings,
 ): Promise<Partial<Record<BooleanSettingId, ControlState>>> {
   const grouped = new Map<BooleanSettingId, ControlState[]>();
+  const capabilities = detectCapabilities(browserTarget(import.meta.env.BROWSER), browser);
+  if (!capabilities.privacy) {
+    for (const write of privacyWrites(settings)) {
+      const list = grouped.get(write.toggle) ?? [];
+      list.push({ kind: 'unavailable', reason: UNAVAILABLE_REASON });
+      grouped.set(write.toggle, list);
+    }
+    const controls: Partial<Record<BooleanSettingId, ControlState>> = {};
+    for (const [toggle, states] of grouped) controls[toggle] = aggregateControls(states);
+    return controls;
+  }
   for (const write of privacyWrites(settings)) {
     const result = await applyWrite(write);
     const list = grouped.get(write.toggle) ?? [];

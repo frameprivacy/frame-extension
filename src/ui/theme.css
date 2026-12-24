@@ -1,16 +1,70 @@
 :root {
   color-scheme: dark;
-  --bg: #000000;
-  --text: #ffffff;
-  --muted: rgba(255, 255, 255, 0.55);
-  --faint: rgba(255, 255, 255, 0.5);
-  --line: rgba(255, 255, 255, 0.1);
+  --ink: #0a0a0a;
+  --paper: #f2f1ee;
+  --bg: #0a0a0a;
+  --text: #f2f1ee;
+  --muted: rgba(242, 241, 238, 0.68);
+  --faint: rgba(242, 241, 238, 0.58);
+  --line: rgba(242, 241, 238, 0.12);
+  --panel: rgba(242, 241, 238, 0.04);
   --steel: #8c99b4;
+  --critical: #cf8a82;
+  --warning: #c8a571;
+  --ok: #93b5a8;
+  --btn-bg: #f2f1ee;
+  --btn-text: #0a0a0a;
+  --btn-hover: #e7e4de;
+  --switch-off: rgba(242, 241, 238, 0.16);
+  --switch-edge: rgba(242, 241, 238, 0.42);
+  --switch-knob: #f2f1ee;
+  --switch-on: #f2f1ee;
+  --switch-on-knob: #0a0a0a;
+  --header-bg: #0a0a0a;
+  --input-edge: rgba(242, 241, 238, 0.42);
+  --ring-track: rgba(242, 241, 238, 0.12);
+  --ring-empty: rgba(242, 241, 238, 0.58);
+  --bar-track: rgba(242, 241, 238, 0.08);
+  --link: rgba(242, 241, 238, 0.78);
+  --link-hover: #f2f1ee;
+  --locked: rgba(242, 241, 238, 0.62);
   --font: 'Geist', ui-sans-serif, system-ui, sans-serif;
   --serif: 'Instrument Serif', Georgia, serif;
   font-family: var(--font);
   background: var(--bg);
   color: var(--text);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #f2f1ee;
+    --text: #0a0a0a;
+    --muted: rgba(10, 10, 10, 0.68);
+    --faint: rgba(10, 10, 10, 0.58);
+    --line: rgba(10, 10, 10, 0.12);
+    --panel: rgba(10, 10, 10, 0.04);
+    --btn-bg: #0a0a0a;
+    --btn-text: #f2f1ee;
+    --btn-hover: #222222;
+    --switch-off: rgba(10, 10, 10, 0.12);
+    --switch-edge: rgba(10, 10, 10, 0.5);
+    --switch-knob: #0a0a0a;
+    --switch-on: #0a0a0a;
+    --switch-on-knob: #f2f1ee;
+    --header-bg: #f2f1ee;
+    --input-edge: rgba(10, 10, 10, 0.5);
+    --ring-track: rgba(10, 10, 10, 0.12);
+    --ring-empty: rgba(10, 10, 10, 0.58);
+    --bar-track: rgba(10, 10, 10, 0.08);
+    --link: rgba(10, 10, 10, 0.78);
+    --link-hover: #0a0a0a;
+    --locked: rgba(10, 10, 10, 0.62);
+    --steel: #4a5870;
+    --critical: #8d3f3a;
+    --warning: #7a6230;
+    --ok: #2f5d4e;
+  }
 }
 
 * {
@@ -37,7 +91,8 @@ html:has(body.popup) {
 
 body.popup {
   width: 380px;
-  scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+  max-width: 100%;
+  scrollbar-color: var(--faint) transparent;
 }
 
 button,
@@ -72,7 +127,7 @@ button:disabled {
   z-index: 2;
   margin: -16px -16px 0;
   padding: 16px 16px 12px;
-  background: #000000;
+  background: var(--header-bg);
 }
 
 .options-body {
@@ -81,10 +136,18 @@ button:disabled {
   padding: 48px 28px 88px;
 }
 
+@media (max-width: 420px) {
+  .options-body {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 16px;
   min-height: 32px;
 }
@@ -93,6 +156,20 @@ button:disabled {
   display: block;
   height: 24px;
   width: auto;
+}
+
+.mark-ink {
+  display: none;
+}
+
+@media (prefers-color-scheme: light) {
+  .mark-paper {
+    display: none;
+  }
+
+  .mark-ink {
+    display: block;
+  }
 }
 
 .options-body .mark {
@@ -138,7 +215,7 @@ button:disabled {
 }
 
 .panel {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 18px;
 }
@@ -164,6 +241,17 @@ button:disabled {
   gap: 16px;
 }
 
+@media (max-width: 340px) {
+  .options-body .score-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .options-body .score-copy {
+    width: 100%;
+  }
+}
+
 .score-copy {
   min-width: 0;
   flex: 1;
@@ -176,6 +264,7 @@ button:disabled {
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .score-band {
@@ -197,6 +286,7 @@ button:disabled {
 .ring {
   position: relative;
   flex: 0 0 auto;
+  overflow: hidden;
 }
 
 .ring-svg {
@@ -227,12 +317,12 @@ button:disabled {
   width: 14px;
   height: 2px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.58);
+  background: var(--ring-empty);
 }
 
 .ring-of {
   margin-top: 4px;
-  color: rgba(255, 255, 255, 0.58);
+  color: var(--ring-empty);
   font-size: 10px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -248,6 +338,7 @@ button:disabled {
 .who {
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 8px;
   min-width: 0;
@@ -270,14 +361,44 @@ button:disabled {
   white-space: nowrap;
 }
 
-.plan {
+.plan,
+.chip {
   flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
   padding: 1px 8px;
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--steel);
   font-size: 11px;
   font-weight: 500;
+  line-height: 1.4;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.chip-ok {
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+}
+
+.chip-warn {
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 45%, transparent);
+}
+
+.chip-critical {
+  color: var(--critical);
+  border-color: color-mix(in srgb, var(--critical) 45%, transparent);
+}
+
+.chip-steel {
+  color: var(--steel);
 }
 
 .areas {
@@ -295,7 +416,7 @@ button:disabled {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  color: rgba(255, 255, 255, 0.62);
+  color: var(--muted);
 }
 
 .area-score {
@@ -308,7 +429,7 @@ button:disabled {
   margin-top: 6px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--bar-track);
 }
 
 .bar-fill {
@@ -338,6 +459,16 @@ button:disabled {
   gap: 16px;
 }
 
+.site-row > div,
+.row-copy {
+  min-width: 0;
+}
+
+.row-copy h3,
+.row-copy p {
+  overflow-wrap: anywhere;
+}
+
 .site-row {
   align-items: center;
 }
@@ -345,7 +476,7 @@ button:disabled {
 .site-follow {
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--line);
 }
 
 .host-sub {
@@ -426,7 +557,7 @@ button:disabled {
 }
 
 .row.is-locked .row-copy h3 {
-  color: rgba(255, 255, 255, 0.62);
+  color: var(--locked);
 }
 
 .site-panel .note {
@@ -439,14 +570,14 @@ button:disabled {
   padding: 0 14px;
   border: 0;
   border-radius: 999px;
-  background: #ffffff;
-  color: #000000;
+  background: var(--btn-bg);
+  color: var(--btn-text);
   font-size: 13px;
   font-weight: 500;
 }
 
 .btn:hover {
-  background: #f3f3f3;
+  background: var(--btn-hover);
 }
 
 .btn:disabled {
@@ -461,14 +592,13 @@ button:disabled {
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  /* The off track needs a 3:1 edge against the panel to read as a control. */
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.42);
+  background: var(--switch-off);
+  box-shadow: inset 0 0 0 1px var(--switch-edge);
   position: relative;
 }
 
 .switch[aria-checked='true'] {
-  background: #ffffff;
+  background: var(--switch-on);
   box-shadow: none;
 }
 
@@ -479,21 +609,17 @@ button:disabled {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--switch-knob);
   transition: transform 140ms ease;
 }
 
 .switch[aria-checked='true'] span {
-  background: #000000;
+  background: var(--switch-on-knob);
   transform: translateX(18px);
 }
 
 .switch:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.24);
-}
-
-.switch[aria-checked='true']:hover:not(:disabled) {
-  background: #e7eefc;
+  filter: brightness(1.08);
 }
 
 .switch:disabled {
@@ -521,7 +647,7 @@ button:disabled {
 
 .footer a,
 .text-link {
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--link);
   background: none;
   border: 0;
   padding: 0;
@@ -531,19 +657,18 @@ button:disabled {
 }
 
 button.text-link {
-  /* At least 24px tall to tap (WCAG 2.5.8), without changing how the text sits in the row. */
   display: inline-flex;
   align-items: center;
   min-height: 24px;
 }
 
 .header-link {
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--link);
 }
 
 .footer a:hover,
 .text-link:hover {
-  color: #ffffff;
+  color: var(--link-hover);
 }
 
 .hosts {
@@ -609,7 +734,7 @@ button.text-link {
 
 .error {
   margin: 10px 2px 0;
-  color: #cf8a82;
+  color: var(--critical);
   font-size: 12px;
   line-height: 1.4;
 }
@@ -652,7 +777,7 @@ button.text-link {
 }
 
 .unavailable summary:hover {
-  color: #ffffff;
+  color: var(--text);
 }
 
 .unavailable .count {
@@ -682,7 +807,7 @@ button.text-link {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.04), transparent);
+  background: linear-gradient(90deg, transparent, var(--panel), transparent);
   transform: translateX(-100%);
   animation: shimmer 1.4s ease-in-out infinite;
 }
@@ -714,7 +839,8 @@ button.text-link {
 .switch:focus-visible,
 .text-link:focus-visible,
 .footer a:focus-visible,
-.unavailable summary:focus-visible {
+.unavailable summary:focus-visible,
+.tooltip-anchor:focus-visible {
   outline: 2px solid var(--steel);
   outline-offset: 2px;
 }
@@ -741,6 +867,36 @@ button.text-link {
 
 .access-btn {
   margin-top: 12px;
+}
+
+.tooltip {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.tooltip-anchor {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.tooltip-bubble {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 4;
+  max-width: min(280px, 70vw);
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: normal;
 }
 
 /* Email aliases */
@@ -774,10 +930,9 @@ button.text-link {
   min-width: 0;
   height: 30px;
   padding: 0 12px;
-  /* An input's edge needs 3:1 against the panel (WCAG 1.4.11). */
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  border: 1px solid var(--input-edge);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--panel);
   color: var(--text);
   font: inherit;
   font-size: 13px;
@@ -889,12 +1044,12 @@ button.text-link {
 }
 
 .alias-used summary {
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--link);
   cursor: pointer;
 }
 
 .alias-used summary:hover {
-  color: #ffffff;
+  color: var(--link-hover);
 }
 
 .alias-used summary:focus-visible {
@@ -936,4 +1091,12 @@ button.text-link {
 .alias-foot {
   padding: 10px 16px 14px;
   border-top: 1px solid var(--line);
+}
+
+.row-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex: 0 0 auto;
 }

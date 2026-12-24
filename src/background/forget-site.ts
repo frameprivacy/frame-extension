@@ -53,9 +53,7 @@ async function clearWithoutBrowsingData(page: PageTarget): Promise<string> {
   if (!browser.cookies?.getAll || !browser.cookies.remove) {
     throw new Error(t('This browser can’t clear site data from an extension.'));
   }
-  const cookies = await browser.cookies.getAll({}).catch(() => {
-    throw new Error(t('Couldn’t read this site’s cookies.'));
-  });
+  const cookies = await readCookies(page.host);
   const target = forgetTarget(
     page,
     cookies.map((cookie) => cookie.domain),
@@ -73,17 +71,37 @@ async function clearWithoutBrowsingData(page: PageTarget): Promise<string> {
     }
   }
   const tabs = await clearOpenTabs(target.hostnames, clearAllPageStorage);
-  const extra = target.truncated ? ' Some further subdomains were left.' : '';
+  const extra = target.truncated ? ` ${t('Some further subdomains were left.')}` : '';
   return `${cookieClearMessage(target.host, tabs, failed)}${extra}`;
 }
 
 async function cookieDomains(): Promise<string[]> {
-  if (!browser.cookies?.getAll) return [];
   try {
-    const cookies = await browser.cookies.getAll({});
+    const cookies = await readCookies();
     return cookies.map((cookie) => cookie.domain);
   } catch {
     return [];
+  }
+}
+
+/**
+ * Safari sometimes rejects `cookies.getAll({})`. Fall back to the open host.
+ */
+async function readCookies(host?: string): Promise<
+  { name: string; domain: string; path: string; secure: boolean; storeId?: string }[]
+> {
+  if (!browser.cookies?.getAll) {
+    throw new Error(t('Couldn’t read this site’s cookies.'));
+  }
+  try {
+    return await browser.cookies.getAll({});
+  } catch {
+    if (!host) throw new Error(t('Couldn’t read this site’s cookies.'));
+    try {
+      return await browser.cookies.getAll({ domain: host });
+    } catch {
+      throw new Error(t('Couldn’t read this site’s cookies.'));
+    }
   }
 }
 

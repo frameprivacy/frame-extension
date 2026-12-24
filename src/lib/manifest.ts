@@ -65,13 +65,14 @@ export function buildManifest(browserName: string, safariSignInReady = SAFARI_SI
     permissions: safari ? [...SAFARI_PERMISSIONS] : [...CHROMIUM_FIREFOX_PERMISSIONS],
     host_permissions: ['https://frameprivacy.com/*'],
     // http/https host access for page scripts is added from the content-script matches.
-    incognito: 'spanning',
     icons: { ...ICONS },
     action: {
       default_title: 'Frame',
       default_icon: { ...ICONS },
     },
   };
+  // Safari ignores `incognito` and asks the person per window instead (Safari 17+).
+  if (target !== 'safari') manifest.incognito = 'spanning';
   if (target === 'chrome') {
     manifest.minimum_chrome_version = '111';
     manifest.key = CHROMIUM_PUBLIC_KEY;

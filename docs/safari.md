@@ -46,13 +46,13 @@ npm run dev:safari     # .output/safari-mv3-dev, rebuilt on change; Safari isn't
 
 Safari can't be driven by `web-ext`, so `dev:safari` only rebuilds. The simplest loop on a Mac is `npm run build:safari` and Build again in Xcode (the project points at `.output/safari-mv3`).
 
-The Safari manifest has no Chromium `key`, no `gecko` block, and no `privacy`, `identity`, or `browsingData` permission. It asks for `storage`, `scripting`, `declarativeNetRequest`, `cookies`, and `http://*/*`, `https://*/*`. CI builds it on every push.
+The Safari manifest has no Chromium `key`, no `gecko` block, no `incognito` key, and no `privacy`, `identity`, or `browsingData` permission. Safari ignores `incognito`; Private Browsing access is a per-extension switch in Safari’s settings (Safari 17 and later). The Safari build asks for `storage`, `scripting`, `declarativeNetRequest`, `cookies`, and `http://*/*`, `https://*/*`. CI builds it on every push.
 
 There is no `web-ext lint` for Safari. The checks are: the unit tests (`src/lib/manifest.test.ts` pins the Safari manifest), the packager's manifest warnings, and Xcode's build warnings.
 
 ## On a Mac: make the Xcode project
 
-Needs macOS with Xcode 15 or newer (Xcode 14 works with the older converter name) and an Apple Developer Program membership for App Store builds.
+Needs macOS with Xcode 15 or newer (Xcode 14 works with the older converter name) and an Apple Developer Program membership for App Store builds. The script checks for `xcrun`, `xcodebuild`, and a Safari `manifest.json` before it runs the packager.
 
 ```bash
 npm ci
@@ -68,7 +68,7 @@ xcrun safari-web-extension-packager .output/safari-mv3 \
   --swift --no-open --no-prompt --force
 ```
 
-(`safari-web-extension-converter` on older Xcode.) That makes `safari-xcode/Frame/Frame.xcodeproj` with four targets: the macOS app and extension, and the iOS app and extension. `safari-xcode/` is in `.gitignore`. The project points at `.output/safari-mv3` instead of copying it, so later you only run `npm run build:safari` and build again in Xcode. Run the script with `FORCE=1` to regenerate the project (you'll redo signing). Read the manifest warnings it prints; there should be none for keys Frame relies on.
+(`safari-web-extension-converter` on older Xcode.) That makes `safari-xcode/Frame/Frame.xcodeproj` with four targets: the macOS app and extension, and the iOS app and extension. `safari-xcode/` is in `.gitignore`. The project points at `.output/safari-mv3` instead of copying it, so later you only run `npm run build:safari` and build again in Xcode. Run the script with `FORCE=1` to regenerate the project (you'll redo signing). `SKIP_BUILD=1` skips the npm build when `.output/safari-mv3` is already current. If the packager accepts `--ios-deployment-target`, the script passes `16.4`. Read the manifest warnings it prints; there should be none for keys Frame relies on.
 
 Apple also offers the same packager in App Store Connect (upload a zip of `.output/safari-mv3`), if you'd rather not keep an Xcode project.
 
@@ -78,7 +78,7 @@ Apple also offers the same packager in App Store Connect (upload a zip of `.outp
 2. For each of the four targets, open *Signing & Capabilities*, tick *Automatically manage signing*, and pick the Frame team.
 3. Bundle ids: the apps are `com.frameprivacy.safari`. Set **both** extension targets to `com.frameprivacy.safari.extension` (the packager proposes `com.frameprivacy.safari.Extension`). The website's Safari `client_id` is this id, so keep them the same.
 4. Version: set *Marketing Version* to the `version` in `package.json` and bump *Current Project Version* (build number) on every upload.
-5. Deployment targets: iOS 16.4 or later; macOS can stay at the packager default (Safari enforces 16.4 itself).
+5. Deployment targets: iOS 16.4 or later (the conversion script asks for 16.4 when the packager supports it); macOS can stay at the packager default (Safari enforces 16.4 itself).
 6. App icon: add the Frame mark to each app's `AppIcon` asset (use the 1024 px app icon from [frameprivacy.com/brand](https://frameprivacy.com/brand); the repo's PNG icons stop at 128 px). Replace the packager's placeholder text in each app's `Main.html`/view with a one-line description and how to turn Frame on.
 7. Product › Build for both schemes. Treat warnings as things to fix.
 

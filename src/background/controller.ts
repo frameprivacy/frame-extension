@@ -12,6 +12,7 @@ import {
   type PendingSignIn,
 } from '../lib/auth';
 import { SAFARI_CLIENT_ID, SAFARI_REDIRECT_URI, SAFARI_SIGN_IN_READY } from '../lib/extension-ids';
+import { detectCapabilities } from '../lib/capabilities';
 import { browserTarget } from '../lib/platform';
 import { aggregateControls } from '../lib/control';
 import { createFrameClient } from '../lib/frame/create-client';
@@ -55,7 +56,8 @@ import { hasDataConsent } from '../lib/data-consent';
 
 const client = createFrameClient();
 const target = browserTarget(import.meta.env.BROWSER);
-const canSignIn = signInAvailable(target, SAFARI_SIGN_IN_READY);
+const capabilities = detectCapabilities(target, browser);
+const canSignIn = signInAvailable(target, SAFARI_SIGN_IN_READY) && capabilities.signIn !== 'none';
 export const SAFARI_SIGN_IN_UNAVAILABLE = t('Sign-in isn’t available in Safari yet. Every protection works without an account.');
 export const DATA_CONSENT_NEEDED = t('Sign-in needs your OK for Frame to send sign-in and alias data. Choose Sign in and allow it.');
 export const SAFARI_NEEDS_SITE_ACCESS =
@@ -269,6 +271,9 @@ async function signIn(): Promise<UiState> {
 }
 
 async function liveSignIn(): Promise<string | null> {
+  if (!browser.identity?.getRedirectURL || !browser.identity.launchWebAuthFlow) {
+    return t('This browser cannot open the sign-in window.');
+  }
   const redirectUri = browser.identity.getRedirectURL();
   const clientId = clientIdFromRedirect(redirectUri);
   if (!clientId) return t('This browser returned an unexpected sign-in address.');
@@ -525,6 +530,7 @@ async function currentTab(): Promise<UiState['tab']> {
 }
 
 async function browsingTab(): Promise<{ id: number | null; url: string | null; host: string | null; restricted: boolean }> {
+  if (!browser.tabs?.query) return { id: null, url: null, host: null, restricted: false };
   try {
     const [active] = await browser.tabs.query({ active: true, currentWindow: true });
     const direct = describeTab(active);

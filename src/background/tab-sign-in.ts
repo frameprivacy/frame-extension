@@ -47,6 +47,7 @@ export async function startTabSignIn(input: {
   // Saved before the tab opens, so a fast return can't arrive before Frame knows about it.
   const pending: PendingSignIn = { ...input.pending, tabId: null, startedAt: Date.now() };
   await savePendingSignIn(pending);
+  if (!browser.tabs?.create) throw new Error('tabs.create unavailable');
   const tab = await browser.tabs.create({ url: input.authorizeUrl, active: true });
   if (typeof tab.id === 'number') await savePendingSignIn({ ...pending, tabId: tab.id });
 }
@@ -56,6 +57,7 @@ export async function startTabSignIn(input: {
  * the top level of the background so a woken worker still hears it.
  */
 export function watchTabSignIn(finish: (returnedUrl: string, pending: PendingSignIn) => Promise<void>): void {
+  if (!browser.tabs?.onUpdated || !browser.tabs.onRemoved) return;
   browser.tabs.onUpdated.addListener((tabId, change, tab) => {
     const url = change.url ?? tab.url;
     if (!url) return;
