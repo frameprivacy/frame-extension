@@ -26,6 +26,12 @@ export const FR: Readonly<Record<string, string>> = {
     'Frame affiche un score dès qu’il a vérifié quelque chose pour votre compte.',
   'Preview data, not connected': 'Données d’aperçu, non connecté',
   Protections: 'Protections',
+  On: 'Activé',
+  Off: 'Désactivé',
+  'Not offered': 'Non offert',
+  Locked: 'Verrouillé',
+  'Not applied': 'Non appliqué',
+  'Score details': 'Détails du score',
   'Not offered by this browser': 'Non offert par ce navigateur',
   'Safari gives extensions no privacy settings and no way to change response headers, so Frame leaves these alone. Safari has its own: Prevent cross-site tracking and Hide IP address, in Safari’s Privacy settings.':
     'Safari ne donne aux extensions aucun réglage de confidentialité ni aucun moyen de modifier les en-têtes de réponse, alors Frame n’y touche pas. Safari a les siens : Empêcher le suivi intersite et Masquer l’adresse IP, dans les réglages Confidentialité de Safari.',
@@ -193,6 +199,8 @@ export const FR: Readonly<Record<string, string>> = {
   'That tab is gone. Reload it yourself.': 'Cet onglet n’existe plus. Rechargez-le vous-même.',
   'Reloaded this tab.': 'Onglet rechargé.',
   'Couldn’t reload this tab.': 'Impossible de recharger cet onglet.',
+  'This browser cannot open the sign-in window.':
+    'Ce navigateur ne peut pas ouvrir la fenêtre de connexion.',
   'This browser returned an unexpected sign-in address.':
     'Ce navigateur a renvoyé une adresse de connexion inattendue.',
   'Sign-in was cancelled.': 'La connexion a été annulée.',

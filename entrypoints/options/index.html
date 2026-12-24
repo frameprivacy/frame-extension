@@ -3,14 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <title>Frame settings</title>
     <meta name="manifest.open_in_tab" content="true" />
     <style>
       html,
       body {
         margin: 0;
-        background: #000;
-        color: #fff;
+        background: #0a0a0a;
+        color: #f2f1ee;
+      }
+      @media (prefers-color-scheme: light) {
+        html,
+        body {
+          background: #f2f1ee;
+          color: #0a0a0a;
+        }
       }
     </style>
   </head>

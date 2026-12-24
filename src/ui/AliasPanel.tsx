@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { browser } from 'wxt/browser';
 import { ALIAS_LABEL_MAX, ALIAS_SITES_MAX, aliasSite, shortDate, sortForSite, usedOn, type Alias } from '../lib/aliases';
 import type { AliasAccess } from '../lib/messages';
+import { Chip, ChipRow } from './Chip';
 import { Switch } from './Switch';
+import { Tooltip } from './Tooltip';
 import { useAliases } from './useAliases';
 import { locale, plural, t } from '../lib/i18n';
 
@@ -216,7 +218,9 @@ function CreatedAlias({ alias }: { alias: Alias }) {
     <div className="alias-created">
       <p className="hint">{t('New alias ready. It can take about a minute before mail to it arrives.')}</p>
       <div className="alias-address-row">
-        <code className="alias-address" title={alias.address}>{alias.address}</code>
+        <Tooltip label={alias.address}>
+          <code className="alias-address">{alias.address}</code>
+        </Tooltip>
         <CopyButton text={alias.address} />
       </div>
     </div>
@@ -313,14 +317,18 @@ function AliasItem({
       <div className="alias-top">
         <div className="alias-copy-block">
           <div className="alias-address-row">
-            <code className="alias-address" title={alias.address}>{alias.address}</code>
+            <Tooltip label={alias.address}>
+              <code className="alias-address">{alias.address}</code>
+            </Tooltip>
             <CopyButton text={alias.address} />
           </div>
           {alias.label ? <p className="alias-label">{alias.label}</p> : null}
-          <p className="hint">
-            {meta.join(' · ')}
-            {alias.enabled ? '' : ` · ${t('Off: mail to it is dropped')}`}
-          </p>
+          <ChipRow>
+            {meta.map((part) => (
+              <Chip key={part}>{part}</Chip>
+            ))}
+            {alias.enabled ? null : <Chip tone="warn">{t('Off: mail to it is dropped')}</Chip>}
+          </ChipRow>
         </div>
         <Switch
           label={t('Forward mail sent to {address}', { address: alias.address })}
@@ -442,10 +450,10 @@ function UsedOn({ alias, site }: { alias: Alias; site: string | null }) {
         {alias.usages.map((usage) => (
           <li key={usage.site}>
             <span className={usage.site === site ? 'alias-site is-here' : 'alias-site'}>{usage.site}</span>
-            <span className="pill">
-              {usage.lastSeenAt ? t('Last seen {date}', { date: shortDate(usage.lastSeenAt, locale()) }) : ''}
-              {usage.timesSeen > 1 ? ` · ${plural(usage.timesSeen, '{n} time', '{n} times')}` : ''}
-            </span>
+            <ChipRow>
+              {usage.lastSeenAt ? <Chip>{t('Last seen {date}', { date: shortDate(usage.lastSeenAt, locale()) })}</Chip> : null}
+              {usage.timesSeen > 1 ? <Chip>{plural(usage.timesSeen, '{n} time', '{n} times')}</Chip> : null}
+            </ChipRow>
           </li>
         ))}
       </ul>

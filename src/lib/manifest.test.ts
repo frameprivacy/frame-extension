@@ -9,6 +9,7 @@ describe('manifest per browser', () => {
     expect(chrome.minimum_chrome_version).toBe('111');
     expect(chrome.browser_specific_settings).toBeUndefined();
     expect(chrome.permissions).toEqual(expect.arrayContaining(['privacy', 'identity', 'browsingData']));
+    expect(chrome.incognito).toBe('spanning');
   });
 
   it('gives Firefox its gecko id and no Chrome key', () => {
@@ -16,6 +17,7 @@ describe('manifest per browser', () => {
     expect(firefox.key).toBeUndefined();
     expect(firefox.browser_specific_settings?.gecko?.id).toBe(FIREFOX_ADDON_ID);
     expect(firefox.permissions).toEqual(expect.arrayContaining(['privacy', 'identity', 'browsingData']));
+    expect(firefox.incognito).toBe('spanning');
   });
 
   it('declares no required data collection on Firefox, and the signed-in categories as optional', () => {
@@ -34,6 +36,7 @@ describe('manifest per browser', () => {
     expect(safari.browser_specific_settings).toEqual({ safari: { strict_min_version: '16.4' } });
     expect(safari.permissions).toEqual(['storage', 'scripting', 'declarativeNetRequest', 'cookies']);
     expect(safari.host_permissions).toEqual(buildManifest('chrome').host_permissions);
+    expect(safari.incognito).toBeUndefined();
   });
 
   it('mentions a Frame account on Safari only once sign-in is ready', () => {

@@ -15,10 +15,15 @@ function parse(value: string): Rgba {
   return [r, g, b, a];
 }
 
-function token(name: string): Rgba {
-  const match = css.match(new RegExp(`--${name}:\\s*([^;]+);`));
-  if (!match?.[1]) throw new Error(`Missing --${name}`);
-  return parse(match[1].trim());
+function block(source: string): string {
+  return source;
+}
+
+function token(name: string, source = css): Rgba {
+  const match = block(source).match(new RegExp(`--${name}:\\s*([^;]+);`));
+  if (match?.[1]) return parse(match[1].trim());
+  if (source !== css) return token(name, css);
+  throw new Error(`Missing --${name}`);
 }
 
 function over([r, g, b, a]: Rgba, [br, bg, bb]: Rgba): Rgba {
@@ -38,24 +43,39 @@ function contrast(fg: Rgba, bg: Rgba): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const page = token('bg');
-// The lightest surface text sits on: a 4% white panel over the page background.
-const panel = over([255, 255, 255, 0.04], page);
+const lightStart = css.indexOf('@media (prefers-color-scheme: light)');
+const darkCss = css.slice(0, lightStart);
+const lightCss = css.slice(lightStart);
 
-describe('theme contrast (WCAG 2.2 AA)', () => {
-  it.each(['text', 'muted', 'faint', 'steel'])('--%s text meets 4.5:1 on page and panels', (name) => {
-    const fg = token(name);
-    expect(contrast(over(fg, page), page)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(over(fg, panel), panel)).toBeGreaterThanOrEqual(4.5);
+function checkTheme(label: string, source: string) {
+  const page = token('bg', source);
+  const panel = over(token('panel', source), page);
+
+  describe(`theme contrast (${label}, WCAG 2.2 AA)`, () => {
+    it.each(['text', 'muted', 'faint', 'steel', 'critical', 'warning', 'ok'])('--%s text meets 4.5:1 on page and panels', (name) => {
+      const fg = token(name, source);
+      expect(contrast(over(fg, page), page)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(over(fg, panel), panel)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it('control edges meet 3:1 non-text contrast', () => {
+      const edge = token('switch-edge', source);
+      expect(contrast(over(edge, panel), panel)).toBeGreaterThanOrEqual(3);
+      const input = token('input-edge', source);
+      expect(contrast(over(input, panel), panel)).toBeGreaterThanOrEqual(3);
+    });
   });
+}
 
-  it('control edges meet 3:1 non-text contrast', () => {
-    const edges = [...css.matchAll(/(?:inset 0 0 0 1px|border: 1px solid) (rgba\([^)]+\))/g)]
-      .map((m) => m[1] ?? '')
-      .filter((value) => /0\.4\d?\)$/.test(value));
-    expect(edges.length).toBeGreaterThan(0);
-    for (const edge of edges) {
-      expect(contrast(over(parse(edge), panel), panel)).toBeGreaterThanOrEqual(3);
-    }
+checkTheme('dark', darkCss);
+checkTheme('light', lightCss);
+
+describe('brand tokens', () => {
+  it('uses Ink and Paper for the page, and keeps the logo monochrome', () => {
+    expect(css).toMatch(/--ink:\s*#0a0a0a/i);
+    expect(css).toMatch(/--paper:\s*#f2f1ee/i);
+    expect(css).toMatch(/--critical:\s*#cf8a82/i);
+    expect(css).toMatch(/--warning:\s*#c8a571/i);
+    expect(css).toMatch(/--ok:\s*#93b5a8/i);
   });
 });

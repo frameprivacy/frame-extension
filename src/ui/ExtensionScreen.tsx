@@ -5,15 +5,18 @@ import { signInReturnOrigin } from '../lib/auth';
 import { dataConsentRequest } from '../lib/data-consent';
 import { SAFARI_REDIRECT_URI } from '../lib/extension-ids';
 import type { BrowserTarget } from '../lib/platform';
-import { controlDisabled, controlNote } from '../lib/control';
+import { controlDisabled, controlNote, type ControlState } from '../lib/control';
 import type { FrameExposure } from '../lib/frame/types';
 import { areaLabel, bandLabel, clampScore, scoreBand } from '../lib/score';
 import type { PublicAccount } from '../lib/messages';
 import { fingerprintEnabledForHost, trackersEnabledForHost } from '../lib/settings';
 import { SITE_ORIGINS } from '../lib/site-access';
 import { AliasPanel } from './AliasPanel';
+import { Chip, ChipRow } from './Chip';
+import { Mark } from './Mark';
 import { ScoreRing } from './ScoreRing';
 import { Switch } from './Switch';
+import { Tooltip } from './Tooltip';
 import { useExtensionState } from './useExtensionState';
 import { locale, plural, t } from '../lib/i18n';
 
@@ -45,7 +48,7 @@ export function ExtensionScreen({ variant }: { variant: 'popup' | 'options' }) {
     <div className="shell">
       <main className={options ? 'options-body' : 'popup-body'}>
         <header className="header">
-          <img className="mark" src="/wordmark.svg" alt="Frame" />
+          <Mark />
           {state && (state.signInAvailable || state.account !== null) ? (
             <AccountButton
               signedIn={state.account !== null}
@@ -243,10 +246,16 @@ function ScoreCard({ account }: { account: PublicAccount }) {
             <p className="score-band">{bandLabel(scoreBand(clampScore(score)))}</p>
           )}
           <div className="who">
-            <span className="who-name" title={name}>{name}</span>
+            <Tooltip label={name}>
+              <span className="who-name">{name}</span>
+            </Tooltip>
             {account.plan ? <span className="plan">{planLabel(account.plan)}</span> : null}
           </div>
-          {account.name ? <div className="who-mail" title={account.email}>{account.email}</div> : null}
+          {account.name ? (
+            <Tooltip label={account.email}>
+              <div className="who-mail">{account.email}</div>
+            </Tooltip>
+          ) : null}
         </div>
       </div>
       {score === null ? (
@@ -284,13 +293,16 @@ function Protections({
             </p>
           ) : null}
         </div>
-        <Switch
-          label={toggle.title}
-          describedBy={note ? `${toggle.id}-desc ${toggle.id}-note` : `${toggle.id}-desc`}
-          checked={state.settings[toggle.id]}
-          disabled={controlDisabled(control)}
-          onChange={(value) => onChange(toggle.id, value)}
-        />
+        <div className="row-controls">
+          <Chip tone={chipTone(control)}>{chipLabel(control, state.settings[toggle.id])}</Chip>
+          <Switch
+            label={toggle.title}
+            describedBy={note ? `${toggle.id}-desc ${toggle.id}-note` : `${toggle.id}-desc`}
+            checked={state.settings[toggle.id]}
+            disabled={controlDisabled(control)}
+            onChange={(value) => onChange(toggle.id, value)}
+          />
+        </div>
       </div>
     );
   };
@@ -310,6 +322,20 @@ function Protections({
       ) : null}
     </>
   );
+}
+
+function chipTone(control: ControlState | undefined): 'ok' | 'warn' | 'critical' | 'neutral' {
+  if (!control || control.kind === 'applied') return 'ok';
+  if (control.kind === 'unavailable') return 'neutral';
+  if (control.kind === 'locked') return 'warn';
+  return 'critical';
+}
+
+function chipLabel(control: ControlState | undefined, on: boolean): string {
+  if (control?.kind === 'unavailable') return t('Not offered');
+  if (control?.kind === 'locked') return t('Locked');
+  if (control?.kind === 'error') return t('Not applied');
+  return on ? t('On') : t('Off');
 }
 
 function unavailableHint(target: BrowserTarget): string {
@@ -332,7 +358,13 @@ function ExposureMeta({ exposure }: { exposure: FrameExposure | null }) {
       : null;
   const parts = [month, findings, breaches].filter((part): part is string => part !== null);
   if (parts.length === 0) return null;
-  return <p className="meta">{parts.join(' · ')}</p>;
+  return (
+    <ChipRow label={t('Score details')}>
+      {parts.map((part) => (
+        <Chip key={part}>{part}</Chip>
+      ))}
+    </ChipRow>
+  );
 }
 
 function AreaList({ exposure }: { exposure: FrameExposure | null }) {
@@ -611,7 +643,7 @@ function Exceptions({
           {hosts.map(([host, enabled]) => (
             <li key={host}>
               <span>{host}</span>
-              <span className="pill">{enabled ? t('Fingerprinting on') : t('Fingerprinting off')}</span>
+              <Chip>{enabled ? t('Fingerprinting on') : t('Fingerprinting off')}</Chip>
               <button
                 type="button"
                 className="text-link"
@@ -636,7 +668,7 @@ function Exceptions({
           {trackers.map(([host, enabled]) => (
             <li key={host}>
               <span>{host}</span>
-              <span className="pill">{enabled ? t('Cleaning on') : t('Cleaning off')}</span>
+              <Chip>{enabled ? t('Cleaning on') : t('Cleaning off')}</Chip>
               <button
                 type="button"
                 className="text-link"
