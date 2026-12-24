@@ -97,6 +97,7 @@ npm run dev          # Chrome, reload on change
 npm run dev:firefox  # Firefox, reload on change
 npm run dev:safari   # Safari, rebuilds .output/safari-mv3-dev on change
 npm test
+npm run test:e2e
 npm run typecheck
 npm run lint
 ```
@@ -186,6 +187,7 @@ On a Mac (Xcode 15 or newer):
 | `npm run build:safari` | Safari MV3 bundle |
 | `npm run safari:xcode` | macOS only: build for Safari and make the Xcode project in `safari-xcode/` |
 | `npm test` | Unit tests for settings, header rules, tracking parameters, forget-site origins, fingerprint policy, and sign-in parsing, and Privacy Score bands |
+| `npm run test:e2e` | Browser tests that load the Chrome build against local pages. Run `npm run build` first. |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `wxt prepare` and `tsc --noEmit` |
 

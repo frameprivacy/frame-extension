@@ -9,7 +9,7 @@ import { controlDisabled, controlNote, type ControlState } from '../lib/control'
 import type { FrameExposure } from '../lib/frame/types';
 import { areaLabel, bandLabel, clampScore, scoreBand } from '../lib/score';
 import type { PublicAccount } from '../lib/messages';
-import { fingerprintEnabledForHost, trackersEnabledForHost } from '../lib/settings';
+import { fingerprintEnabledForHost, trackerExceptionForHost, trackersEnabledForHost } from '../lib/settings';
 import { SITE_ORIGINS } from '../lib/site-access';
 import { AliasPanel } from './AliasPanel';
 import { Chip, ChipRow } from './Chip';
@@ -102,11 +102,7 @@ export function ExtensionScreen({ variant }: { variant: 'popup' | 'options' }) {
                     : false
                 }
                 trackersOn={state.tab.host ? trackersEnabledForHost(state.settings, state.tab.host) : false}
-                trackersCustomized={
-                  state.tab.host
-                    ? Object.prototype.hasOwnProperty.call(state.settings.trackerHosts, state.tab.host)
-                    : false
-                }
+                trackerException={state.tab.host ? trackerExceptionForHost(state.settings, state.tab.host) : null}
                 trackerNote={controlNote(state.controls.stripTrackers)}
                 trackerDisabled={controlDisabled(state.controls.stripTrackers)}
                 notice={state.siteNotice?.host === state.tab.host ? state.siteNotice : null}
@@ -285,7 +281,10 @@ function Protections({
     return (
       <div className={controlDisabled(control) ? 'row is-locked' : 'row'} key={toggle.id}>
         <div className="row-copy">
-          <h3>{toggle.title}</h3>
+          <div className="row-title">
+            <h3>{toggle.title}</h3>
+            <ControlChip control={control} on={state.settings[toggle.id]} />
+          </div>
           <p id={`${toggle.id}-desc`}>{options ? toggle.detail : toggle.summary}</p>
           {note ? (
             <p className="note" id={`${toggle.id}-note`}>
@@ -293,16 +292,13 @@ function Protections({
             </p>
           ) : null}
         </div>
-        <div className="row-controls">
-          <Chip tone={chipTone(control)}>{chipLabel(control, state.settings[toggle.id])}</Chip>
-          <Switch
-            label={toggle.title}
-            describedBy={note ? `${toggle.id}-desc ${toggle.id}-note` : `${toggle.id}-desc`}
-            checked={state.settings[toggle.id]}
-            disabled={controlDisabled(control)}
-            onChange={(value) => onChange(toggle.id, value)}
-          />
-        </div>
+        <Switch
+          label={toggle.title}
+          describedBy={note ? `${toggle.id}-desc ${toggle.id}-note` : `${toggle.id}-desc`}
+          checked={state.settings[toggle.id]}
+          disabled={controlDisabled(control)}
+          onChange={(value) => onChange(toggle.id, value)}
+        />
       </div>
     );
   };
@@ -324,18 +320,24 @@ function Protections({
   );
 }
 
-function chipTone(control: ControlState | undefined): 'ok' | 'warn' | 'critical' | 'neutral' {
-  if (!control || control.kind === 'applied') return 'ok';
-  if (control.kind === 'unavailable') return 'neutral';
-  if (control.kind === 'locked') return 'warn';
-  return 'critical';
+function ControlChip({ control, on }: { control: ControlState | undefined; on: boolean }) {
+  if (control?.kind === 'unavailable') return <Chip tone="neutral">{t('Not offered')}</Chip>;
+  if (control?.kind === 'locked') return <Chip tone="warn">{t('Locked by browser')}</Chip>;
+  if (control?.kind === 'error') return <Chip tone="critical">{t('Not applied')}</Chip>;
+  if (!on) return <Chip tone="neutral">{t('Off')}</Chip>;
+  return null;
 }
 
-function chipLabel(control: ControlState | undefined, on: boolean): string {
-  if (control?.kind === 'unavailable') return t('Not offered');
-  if (control?.kind === 'locked') return t('Locked');
-  if (control?.kind === 'error') return t('Not applied');
-  return on ? t('On') : t('Off');
+function StatusChip({ paused, off }: { paused: boolean; off: boolean }) {
+  if (paused) return <Chip tone="warn">{t('Paused on this site')}</Chip>;
+  if (off) return <Chip tone="neutral">{t('Off')}</Chip>;
+  return null;
+}
+
+function trackerHint(host: string, exception: { host: string; enabled: boolean } | null): string {
+  if (!exception) return t('Follows your default for this site and its subdomains.');
+  if (exception.host === host) return t('Saved for this site and its subdomains.');
+  return t('Follows the tracking-link exception for {host}.', { host: exception.host });
 }
 
 function unavailableHint(target: BrowserTarget): string {
@@ -411,7 +413,7 @@ function SiteCard({
   enabled,
   customized,
   trackersOn,
-  trackersCustomized,
+  trackerException,
   trackerNote,
   trackerDisabled,
   notice,
@@ -427,7 +429,7 @@ function SiteCard({
   enabled: boolean;
   customized: boolean;
   trackersOn: boolean;
-  trackersCustomized: boolean;
+  trackerException: { host: string; enabled: boolean } | null;
   trackerNote: string | null;
   trackerDisabled: boolean;
   notice: { tone: 'ok' | 'error'; text: string; canReload: boolean } | null;
@@ -476,7 +478,13 @@ function SiteCard({
           <>
             <div className="site-row">
               <div>
-                <h3 className="host">{host}</h3>
+                <div className="row-title">
+                  <h3 className="host">{host}</h3>
+                  <StatusChip
+                    paused={!enabled && customized}
+                    off={!enabled && !customized}
+                  />
+                </div>
                 <p className="hint">
                   {customized
                     ? t('Fingerprinting is saved for this site only.')
@@ -492,12 +500,14 @@ function SiteCard({
             </div>
             <div className="site-row site-follow">
               <div>
-                <h4 className="host-sub">{t('Clean tracking links')}</h4>
-                <p className="hint">
-                  {trackersCustomized
-                    ? t('Saved for this site and its subdomains.')
-                    : t('Follows your default for this site and its subdomains.')}
-                </p>
+                <div className="row-title">
+                  <h4 className="host-sub">{t('Clean tracking links')}</h4>
+                  <StatusChip
+                    paused={!trackersOn && trackerException !== null}
+                    off={!trackersOn && trackerException === null}
+                  />
+                </div>
+                <p className="hint">{trackerHint(host, trackerException)}</p>
               </div>
               <Switch
                 label={t('Clean tracking links for {host}', { host })}

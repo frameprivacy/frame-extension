@@ -20,6 +20,7 @@ npm run lint
 npm run typecheck
 npm test
 npm run build
+npm run test:e2e
 npm run build:firefox
 npm run build:safari
 npx web-ext lint -s .output/firefox-mv3

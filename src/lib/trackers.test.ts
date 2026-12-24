@@ -3,6 +3,8 @@ import { defaultSettings, setBooleanSetting, setTrackerHost } from './settings';
 import {
   SHARE_LINK_DOMAINS,
   SHARE_LINK_PARAMS,
+  NESTED_SHARE_RULE_ID_BASE,
+  NESTED_TRACKER_RULE_ID_BASE,
   SHARE_LINK_RULE_ID_BASE,
   TRACKER_PARAMS,
   TRACKER_RULE_ID_BASE,
@@ -12,7 +14,8 @@ import {
 } from './trackers';
 
 const tracker = (rules: TrackerRule[]) => rules.filter((rule) => rule.id >= TRACKER_RULE_ID_BASE && rule.id < SHARE_LINK_RULE_ID_BASE);
-const share = (rules: TrackerRule[]) => rules.filter((rule) => rule.id >= SHARE_LINK_RULE_ID_BASE);
+const share = (rules: TrackerRule[]) =>
+  rules.filter((rule) => rule.id >= SHARE_LINK_RULE_ID_BASE && rule.id < NESTED_TRACKER_RULE_ID_BASE);
 
 /** Same matching as declarativeNetRequest for `^name^` filters: `^` is a separator or the end of the URL. */
 function matches(rule: TrackerRule, url: string): boolean {
@@ -82,6 +85,19 @@ describe('tracking parameter rules', () => {
     const settings = setTrackerHost(defaultSettings(), 'Shop.Example.com', false);
     const rules = trackerRules(settings);
     for (const rule of rules) expect(rule.condition.excludedRequestDomains).toEqual(['shop.example.com']);
+  });
+
+  it('re-enables stripping on a subdomain with a higher-priority rule', () => {
+    const settings = setTrackerHost(setTrackerHost(defaultSettings(), 'example.com', false), 'www.example.com', true);
+    const rules = trackerRules(settings);
+    const nested = rules.filter((rule) => rule.id >= NESTED_TRACKER_RULE_ID_BASE && rule.id < NESTED_SHARE_RULE_ID_BASE);
+    expect(nested.length).toBe(TRACKER_PARAMS.length);
+    for (const rule of nested) {
+      expect(rule.priority).toBeGreaterThan(2);
+      expect(rule.condition.requestDomains).toEqual(['www.example.com']);
+    }
+    const cleanup = new Set(trackerRuleIds());
+    for (const rule of nested) expect(cleanup.has(rule.id)).toBe(true);
   });
 
   it('drops the share-link rules when those domains are excluded', () => {

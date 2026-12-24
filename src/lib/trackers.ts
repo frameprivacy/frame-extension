@@ -6,6 +6,9 @@ const LEGACY_RULE_IDS = [3, 4];
 /** One rule per parameter: tracker rules use ids from 100, share-link rules from 200. */
 export const TRACKER_RULE_ID_BASE = 100;
 export const SHARE_LINK_RULE_ID_BASE = 200;
+/** Nested overrides: a subdomain turned back on under a parent exception, and the reverse. */
+export const NESTED_TRACKER_RULE_ID_BASE = 300;
+export const NESTED_SHARE_RULE_ID_BASE = 400;
 
 /**
  * Exact query keys removed from navigations. No wildcards: declarativeNetRequest
@@ -94,12 +97,31 @@ export function trackerRules(settings: Settings): TrackerRule[] {
   const excluded = domainsWhere(settings, false);
   const included = domainsWhere(settings, true);
   if (settings.stripTrackers) {
-    return [...trackerSet({ excludedRequestDomains: excluded }), ...shareRules(excluded, null)];
+    const rules = [
+      ...trackerSet(TRACKER_RULE_ID_BASE, 1, { excludedRequestDomains: excluded }),
+      ...shareRules(SHARE_LINK_RULE_ID_BASE, 2, excluded, null),
+    ];
+    const reincluded = nestedUnder(included, excluded);
+    if (reincluded.length > 0) {
+      const nestedOff = nestedUnder(excluded, reincluded);
+      rules.push(
+        ...trackerSet(NESTED_TRACKER_RULE_ID_BASE, 3, {
+          requestDomains: reincluded,
+          excludedRequestDomains: nestedOff,
+        }),
+        ...shareRules(NESTED_SHARE_RULE_ID_BASE, 4, nestedOff, reincluded.filter(isShareDomain)),
+      );
+    }
+    return rules;
   }
   if (included.length === 0) return [];
+  const nestedOff = nestedUnder(excluded, included);
   return [
-    ...trackerSet({ requestDomains: included }),
-    ...shareRules(excluded, included.filter(isShareDomain)),
+    ...trackerSet(TRACKER_RULE_ID_BASE, 1, {
+      requestDomains: included,
+      excludedRequestDomains: nestedOff,
+    }),
+    ...shareRules(SHARE_LINK_RULE_ID_BASE, 2, nestedOff, included.filter(isShareDomain)),
   ];
 }
 
@@ -110,12 +132,23 @@ export function trackerRuleIds(): number[] {
     ...LEGACY_RULE_IDS,
     ...TRACKER_PARAMS.map((_, index) => TRACKER_RULE_ID_BASE + index),
     ...share.map((_, index) => SHARE_LINK_RULE_ID_BASE + index),
+    ...TRACKER_PARAMS.map((_, index) => NESTED_TRACKER_RULE_ID_BASE + index),
+    ...share.map((_, index) => NESTED_SHARE_RULE_ID_BASE + index),
   ];
 }
 
-function trackerSet(scope: { requestDomains?: string[]; excludedRequestDomains?: string[] }): TrackerRule[] {
+function trackerSet(
+  idBase: number,
+  priority: number,
+  scope: { requestDomains?: string[]; excludedRequestDomains?: string[] },
+): TrackerRule[] {
   const removeParams = [...TRACKER_PARAMS];
-  return TRACKER_PARAMS.map((name, index) => rule(TRACKER_RULE_ID_BASE + index, 1, name, removeParams, scope));
+  return TRACKER_PARAMS.map((name, index) => rule(idBase + index, priority, name, removeParams, scope));
+}
+
+/** Hosts that sit under one of `parents`, so a more specific exception can override. */
+function nestedUnder(hosts: string[], parents: string[]): string[] {
+  return hosts.filter((host) => parents.some((parent) => host !== parent && host.endsWith(`.${parent}`)));
 }
 
 /** A declarativeNetRequest domain: lowercase hostname, no IPv6, no port. */
@@ -136,7 +169,12 @@ function domainsWhere(settings: Settings, enabled: boolean): string[] {
   return domains;
 }
 
-function shareRules(excluded: string[], requestDomains: string[] | null): TrackerRule[] {
+function shareRules(
+  idBase: number,
+  priority: number,
+  excluded: string[],
+  requestDomains: string[] | null,
+): TrackerRule[] {
   const params = [...TRACKER_PARAMS, ...SHARE_LINK_PARAMS];
   let domains: string[];
   if (requestDomains) {
@@ -146,7 +184,7 @@ function shareRules(excluded: string[], requestDomains: string[] | null): Tracke
   }
   if (domains.length === 0) return [];
   return params.map((name, index) =>
-    rule(SHARE_LINK_RULE_ID_BASE + index, 2, name, params, { requestDomains: domains, excludedRequestDomains: excluded }),
+    rule(idBase + index, priority, name, params, { requestDomains: domains, excludedRequestDomains: excluded }),
   );
 }
 

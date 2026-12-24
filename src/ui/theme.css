@@ -92,6 +92,9 @@ html:has(body.popup) {
 body.popup {
   width: 380px;
   max-width: 100%;
+  max-height: 600px;
+  overflow-x: hidden;
+  overflow-y: auto;
   scrollbar-color: var(--faint) transparent;
 }
 
@@ -118,15 +121,15 @@ button:disabled {
 }
 
 .popup-body {
-  padding: 16px 16px 14px;
+  padding: 14px 14px 12px;
 }
 
 .popup-body .header {
   position: sticky;
   top: 0;
   z-index: 2;
-  margin: -16px -16px 0;
-  padding: 16px 16px 12px;
+  margin: -14px -14px 0;
+  padding: 14px 14px 10px;
   background: var(--header-bg);
 }
 
@@ -207,10 +210,11 @@ button:disabled {
 }
 
 .label {
-  margin: 20px 2px 8px;
+  margin: 16px 2px 6px;
   color: var(--faint);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
+  letter-spacing: 0.04em;
   line-height: 1.4;
 }
 
@@ -228,7 +232,7 @@ button:disabled {
 }
 
 .score-panel {
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
 .options-body .score-panel {
@@ -366,6 +370,7 @@ button:disabled {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
   padding: 1px 8px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -456,7 +461,21 @@ button:disabled {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
+}
+
+.row-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+}
+
+.row-title h3,
+.row-title h4,
+.row-title .host {
+  min-width: 0;
 }
 
 .site-row > div,
@@ -474,8 +493,8 @@ button:disabled {
 }
 
 .site-follow {
-  margin-top: 14px;
-  padding-top: 14px;
+  margin-top: 12px;
+  padding-top: 12px;
   border-top: 1px solid var(--line);
 }
 
@@ -520,8 +539,12 @@ button:disabled {
 }
 
 .rows .row {
-  padding: 13px 16px;
+  padding: 11px 14px;
   border-bottom: 1px solid var(--line);
+}
+
+.rows .row:hover {
+  background: color-mix(in srgb, var(--text) 3.5%, transparent);
 }
 
 .rows .row:last-child {
@@ -622,12 +645,16 @@ button:disabled {
   filter: brightness(1.08);
 }
 
+.switch:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
 .switch:disabled {
   opacity: 0.4;
 }
 
 .footer {
-  margin-top: 18px;
+  margin-top: 14px;
   padding: 0 2px;
 }
 
@@ -850,6 +877,10 @@ button.text-link {
   .bar-fill,
   .unavailable summary::after {
     transition: none;
+  }
+
+  .switch:active:not(:disabled) {
+    transform: none;
   }
 
   .skeleton::after {
@@ -1093,10 +1124,3 @@ button.text-link {
   border-top: 1px solid var(--line);
 }
 
-.row-controls {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-  flex: 0 0 auto;
-}

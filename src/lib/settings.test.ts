@@ -8,6 +8,9 @@ import {
   parseSettings,
   setBooleanSetting,
   setFingerprintHost,
+  setTrackerHost,
+  trackerExceptionForHost,
+  trackersEnabledForHost,
 } from './settings';
 
 describe('settings', () => {
@@ -58,6 +61,22 @@ describe('settings', () => {
       false,
     );
     expect(clearFingerprintHost(settings, 'a.test').fingerprintHosts).toEqual({ 'b.test': false });
+  });
+
+  it('lets a tracking-link exception cover subdomains, and a subdomain can override it', () => {
+    const parentOff = setTrackerHost(defaultSettings(), 'example.com', false);
+    expect(trackersEnabledForHost(parentOff, 'example.com')).toBe(false);
+    expect(trackersEnabledForHost(parentOff, 'www.example.com')).toBe(false);
+    expect(trackerExceptionForHost(parentOff, 'shop.example.com')).toEqual({
+      host: 'example.com',
+      enabled: false,
+    });
+    const subdomainOn = setTrackerHost(parentOff, 'www.example.com', true);
+    expect(subdomainOn.trackerHosts).toEqual({ 'example.com': false, 'www.example.com': true });
+    expect(trackersEnabledForHost(subdomainOn, 'www.example.com')).toBe(true);
+    expect(trackersEnabledForHost(subdomainOn, 'cdn.www.example.com')).toBe(true);
+    const subdomainBack = setTrackerHost(subdomainOn, 'www.example.com', false);
+    expect(subdomainBack.trackerHosts).toEqual({ 'example.com': false });
   });
 
   it('updates one toggle immutably', () => {
