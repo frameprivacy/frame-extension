@@ -5,6 +5,7 @@ import {
   defaultSettings,
   fingerprintEnabledForHost,
   hostMatchPattern,
+  normalizeHost,
   parseSettings,
   setBooleanSetting,
   setFingerprintHost,
@@ -98,5 +99,17 @@ describe('settings', () => {
     expect(hostMatchPattern('www.example.com')).toBe('*://www.example.com/*');
     expect(hostMatchPattern('::1')).toBe('*://[::1]/*');
     expect(hostMatchPattern('bad host')).toBeNull();
+  });
+
+  it('keeps URL-parser host rules for IPv4 shorthand, IDN, and odd labels', () => {
+    expect(normalizeHost('Example.COM.')).toBe('example.com');
+    expect(normalizeHost('münchen.de')).toBe('xn--mnchen-3ya.de');
+    expect(normalizeHost('under_score.com')).toBe('under_score.com');
+    expect(normalizeHost('a..b.com')).toBe('a..b.com');
+    expect(normalizeHost('123')).toBe('0.0.0.123');
+    expect(normalizeHost('0x7f.1')).toBe('127.0.0.1');
+    expect(normalizeHost('999.999.999.999')).toBeNull();
+    expect(normalizeHost('example.com:80')).toBeNull();
+    expect(normalizeHost('::1')).toBe('::1');
   });
 });

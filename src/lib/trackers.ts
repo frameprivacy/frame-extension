@@ -148,7 +148,20 @@ function trackerSet(
 
 /** Hosts that sit under one of `parents`, so a more specific exception can override. */
 function nestedUnder(hosts: string[], parents: string[]): string[] {
-  return hosts.filter((host) => parents.some((parent) => host !== parent && host.endsWith(`.${parent}`)));
+  if (hosts.length === 0 || parents.length === 0) return [];
+  const parentSet = new Set(parents);
+  return hosts.filter((host) => hasParent(host, parentSet));
+}
+
+/** True when `host` is a strict subdomain of a name in `parents`. */
+function hasParent(host: string, parents: Set<string>): boolean {
+  let current = host;
+  while (true) {
+    const dot = current.indexOf('.');
+    if (dot === -1) return false;
+    current = current.slice(dot + 1);
+    if (parents.has(current)) return true;
+  }
 }
 
 /** A declarativeNetRequest domain: lowercase hostname, no IPv6, no port. */
@@ -180,7 +193,8 @@ function shareRules(
   if (requestDomains) {
     domains = requestDomains;
   } else {
-    domains = SHARE_LINK_DOMAINS.filter((domain) => !domainCovered(domain, excluded));
+    const excludedSet = new Set(excluded);
+    domains = SHARE_LINK_DOMAINS.filter((domain) => !domainCovered(domain, excludedSet));
   }
   if (domains.length === 0) return [];
   return params.map((name, index) =>
@@ -219,10 +233,12 @@ function nonempty(values: string[] | undefined): string[] | undefined {
   return values;
 }
 
+const SHARE_LINK_DOMAIN_SET = new Set<string>(SHARE_LINK_DOMAINS);
+
 function isShareDomain(domain: string): boolean {
-  return SHARE_LINK_DOMAINS.some((share) => domain === share || domain.endsWith(`.${share}`));
+  return SHARE_LINK_DOMAIN_SET.has(domain) || hasParent(domain, SHARE_LINK_DOMAIN_SET);
 }
 
-function domainCovered(domain: string, excluded: string[]): boolean {
-  return excluded.some((item) => item === domain || domain.endsWith(`.${item}`));
+function domainCovered(domain: string, excluded: Set<string>): boolean {
+  return excluded.has(domain) || hasParent(domain, excluded);
 }

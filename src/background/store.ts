@@ -10,6 +10,15 @@ export async function loadSettings(): Promise<Settings> {
   return parseSettings(stored[SETTINGS_KEY]);
 }
 
+/** One storage read for the popup, which always needs both records. */
+export async function loadSettingsAndSession(): Promise<{ settings: Settings; session: StoredSession | null }> {
+  const stored = await browser.storage.local.get([SETTINGS_KEY, SESSION_KEY]);
+  return {
+    settings: parseSettings(stored[SETTINGS_KEY]),
+    session: parseStoredSession(stored[SESSION_KEY]),
+  };
+}
+
 export async function saveSettings(settings: Settings): Promise<void> {
   await browser.storage.local.set({ [SETTINGS_KEY]: settings });
 }

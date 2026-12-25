@@ -1,7 +1,7 @@
 import { browser } from 'wxt/browser';
-import { looksLikeEmailField } from '../lib/aliases';
+import { looksLikeEmailField } from '../lib/email-field';
 import type { AliasMessage, PageAlias, PageCreateResult, PageListResult, PageUseResult } from '../lib/messages';
-import { locale, t } from '../lib/i18n';
+import { locale, t } from '../lib/i18n-page';
 
 // 24px is the smallest pointer target WCAG 2.2 (2.5.8) allows; smaller only when the field itself is shorter.
 const BADGE_SIZE = 24;

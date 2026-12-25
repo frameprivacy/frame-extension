@@ -5,8 +5,6 @@ import {
   normalizeFontFamily,
   normalizedDeviceMemory,
   primaryFontFamily,
-  quantizeChannel,
-  quantizeUnitSample,
 } from './fingerprint-policy';
 
 const BRAND = Symbol.for('frame.privacy.guard');
@@ -75,6 +73,14 @@ function patchNavigator(): void {
   }
 }
 
+let nativeGetImageData: typeof CanvasRenderingContext2D.prototype.getImageData | null = null;
+let nativeOffscreenGetImageData:
+  | ((sx: number, sy: number, sw: number, sh: number) => ImageData)
+  | null = null;
+let scratchCanvas: HTMLCanvasElement | null = null;
+let scratchOffscreen: OffscreenCanvas | null = null;
+const pageFontCache = new WeakMap<FontFaceSet, { size: number; families: Set<string> }>();
+
 function patchCanvas(): void {
   const canvasProto = HTMLCanvasElement.prototype;
   wrap(canvasProto, 'toDataURL', (original) =>
@@ -91,8 +97,15 @@ function patchCanvas(): void {
       return (original as (...inner: unknown[]) => void).apply(copy, args);
     },
   );
+  nativeGetImageData = CanvasRenderingContext2D.prototype.getImageData;
   const contexts = [CanvasRenderingContext2D.prototype];
   if (typeof OffscreenCanvasRenderingContext2D !== 'undefined') {
+    nativeOffscreenGetImageData = OffscreenCanvasRenderingContext2D.prototype.getImageData as (
+      sx: number,
+      sy: number,
+      sw: number,
+      sh: number,
+    ) => ImageData;
     contexts.push(OffscreenCanvasRenderingContext2D.prototype as unknown as CanvasRenderingContext2D);
   }
   for (const proto of contexts) {
@@ -167,13 +180,18 @@ function patchFonts(): void {
 
 function fontSetHas(set: FontFaceSet, family: string): boolean {
   try {
+    const size = typeof set.size === 'number' ? set.size : -1;
+    const cached = pageFontCache.get(set);
+    if (cached && cached.size === size) return cached.families.has(family);
+    const families = new Set<string>();
     for (const face of set as unknown as Iterable<{ family?: string }>) {
-      if (face.family && normalizeFontFamily(face.family) === family) return true;
+      if (face.family) families.add(normalizeFontFamily(face.family));
     }
+    pageFontCache.set(set, { size, families });
+    return families.has(family);
   } catch {
     return false;
   }
-  return false;
 }
 
 function copyQuantizedCanvas(canvas: HTMLCanvasElement): HTMLCanvasElement | null {
@@ -181,13 +199,15 @@ function copyQuantizedCanvas(canvas: HTMLCanvasElement): HTMLCanvasElement | nul
   const height = canvas.height;
   if (!width || !height || width * height > MAX_EXPORT_PIXELS) return null;
   try {
-    const copy = document.createElement('canvas');
-    copy.width = width;
-    copy.height = height;
+    const copy = scratchCanvas ?? document.createElement('canvas');
+    scratchCanvas = copy;
+    if (copy.width !== width) copy.width = width;
+    if (copy.height !== height) copy.height = height;
     const context = copy.getContext('2d', { willReadFrequently: true });
     if (!context) return null;
     context.drawImage(canvas, 0, 0);
-    const image = context.getImageData(0, 0, width, height);
+    const read = nativeGetImageData ?? context.getImageData;
+    const image = read.call(context, 0, 0, width, height);
     quantizeImageData(image);
     context.putImageData(image, 0, 0);
     return copy;
@@ -201,11 +221,17 @@ function copyQuantizedOffscreen(canvas: OffscreenCanvas): OffscreenCanvas | null
   const height = canvas.height;
   if (!width || !height || width * height > MAX_EXPORT_PIXELS) return null;
   try {
-    const copy = new OffscreenCanvas(width, height);
+    const copy =
+      scratchOffscreen && scratchOffscreen.width === width && scratchOffscreen.height === height
+        ? scratchOffscreen
+        : new OffscreenCanvas(width, height);
+    scratchOffscreen = copy;
     const context = copy.getContext('2d', { willReadFrequently: true });
     if (!context) return null;
     context.drawImage(canvas, 0, 0);
-    const image = context.getImageData(0, 0, width, height);
+    const image = nativeOffscreenGetImageData
+      ? nativeOffscreenGetImageData.call(context, 0, 0, width, height)
+      : context.getImageData(0, 0, width, height);
     quantizeImageData(image);
     context.putImageData(image, 0, 0);
     return copy;
@@ -220,9 +246,9 @@ function quantizeImageData(image: ImageData): void {
 
 function quantizeBytes(data: Uint8ClampedArray | Uint8Array): void {
   for (let index = 0; index + 3 < data.length; index += 4) {
-    data[index] = quantizeChannel(data[index]!);
-    data[index + 1] = quantizeChannel(data[index + 1]!);
-    data[index + 2] = quantizeChannel(data[index + 2]!);
+    data[index] = data[index]! & 0xfc;
+    data[index + 1] = data[index + 1]! & 0xfc;
+    data[index + 2] = data[index + 2]! & 0xfc;
   }
 }
 
@@ -230,7 +256,10 @@ function quantizeAudioBuffer(buffer: AudioBuffer): void {
   for (let channel = 0; channel < buffer.numberOfChannels; channel += 1) {
     const samples = buffer.getChannelData(channel);
     for (let index = 0; index < samples.length; index += 1) {
-      samples[index] = quantizeUnitSample(samples[index]!);
+      const sample = samples[index]!;
+      if (!Number.isFinite(sample)) continue;
+      const clamped = sample < -1 ? -1 : sample > 1 ? 1 : sample;
+      samples[index] = Math.round(clamped * 10000) / 10000;
     }
     // getChannelData returns a copy. Write it back or the page still reads the original samples.
     if (typeof buffer.copyToChannel === 'function') buffer.copyToChannel(samples, channel);

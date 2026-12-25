@@ -35,21 +35,21 @@ export interface WebGlIdentity {
  * It is not a random fingerprint.
  */
 export function commonWebGl(platform: string, userAgent: string): WebGlIdentity {
-  const ua = userAgent || '';
-  const host = platform || '';
-  if (/android/i.test(ua)) {
+  const ua = (userAgent || '').toLowerCase();
+  const host = (platform || '').toLowerCase();
+  if (ua.includes('android')) {
     return {
       vendor: 'Google Inc. (Qualcomm)',
       renderer: 'ANGLE (Qualcomm, Adreno (TM) 640, OpenGL ES 3.2)',
     };
   }
-  if (/mac/i.test(host) || /Mac OS X/i.test(ua)) {
+  if (host.includes('mac') || ua.includes('mac os x')) {
     return {
       vendor: 'Google Inc. (Apple)',
       renderer: 'ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)',
     };
   }
-  if (/linux/i.test(host) || /cros/i.test(host)) {
+  if (host.includes('linux') || host.includes('cros')) {
     return {
       vendor: 'Google Inc. (Intel)',
       renderer: 'ANGLE (Intel, Mesa Intel(R) UHD Graphics (CML GT2), OpenGL 4.6)',
@@ -96,12 +96,25 @@ const COMMON_FONTS = new Set([
   'blinkmacsystemfont',
 ]);
 
+const QUOTED_FAMILY = /["']([^"']+)["']/;
+const FONT_SIZE =
+  /(\d+(\.\d+)?)(px|pt|em|rem|%)(\s*\/\s*(\d+(\.\d+)?)(px|pt|em|rem|%)?)?/gi;
+const FONT_STYLE =
+  /\b(normal|italic|oblique|small-caps|bold|bolder|lighter|ultra-condensed|extra-condensed|condensed|semi-condensed|semi-expanded|expanded|extra-expanded|ultra-expanded)\b/gi;
+const FONT_QUOTES = /["']/g;
+const SPACE_RUN = /\s+/g;
+
 export function normalizeFontFamily(family: string): string {
-  return family
-    .trim()
-    .replace(/^['"]+|['"]+$/g, '')
-    .replace(/\s+/g, ' ')
-    .toLowerCase();
+  SPACE_RUN.lastIndex = 0;
+  return stripQuotes(family.trim()).replace(SPACE_RUN, ' ').toLowerCase();
+}
+
+function stripQuotes(value: string): string {
+  let start = 0;
+  let end = value.length;
+  while (start < end && (value.charCodeAt(start) === 34 || value.charCodeAt(start) === 39)) start += 1;
+  while (end > start && (value.charCodeAt(end - 1) === 34 || value.charCodeAt(end - 1) === 39)) end -= 1;
+  return start === 0 && end === value.length ? value : value.slice(start, end);
 }
 
 export function isCommonFont(family: string): boolean {
@@ -120,22 +133,15 @@ export function hideFontCheck(family: string | null, pageProvided: boolean): boo
 /** First family from a CSS font shorthand, lowercased, or null. */
 export function primaryFontFamily(font: string): string | null {
   if (!font) return null;
-  const quoted = font.match(/["']([^"']+)["']/);
+  const quoted = QUOTED_FAMILY.exec(font);
   const source = quoted?.[1] ?? font;
-  const withoutSize = source.replace(
-    /(\d+(\.\d+)?)(px|pt|em|rem|%)(\s*\/\s*(\d+(\.\d+)?)(px|pt|em|rem|%)?)?/gi,
-    ' ',
-  );
-  const cleaned = withoutSize
-    .replace(
-      /\b(normal|italic|oblique|small-caps|bold|bolder|lighter|ultra-condensed|extra-condensed|condensed|semi-condensed|semi-expanded|expanded|extra-expanded|ultra-expanded)\b/gi,
-      ' ',
-    )
-    .replace(/["']/g, ' ');
-  const family = cleaned
-    .split(',')[0]
-    ?.trim()
-    .replace(/\s+/g, ' ')
-    .toLowerCase();
-  return family || null;
+  FONT_SIZE.lastIndex = 0;
+  FONT_STYLE.lastIndex = 0;
+  FONT_QUOTES.lastIndex = 0;
+  SPACE_RUN.lastIndex = 0;
+  const withoutSize = source.replace(FONT_SIZE, ' ');
+  const cleaned = withoutSize.replace(FONT_STYLE, ' ').replace(FONT_QUOTES, ' ');
+  const comma = cleaned.indexOf(',');
+  const first = (comma === -1 ? cleaned : cleaned.slice(0, comma)).trim().replace(SPACE_RUN, ' ').toLowerCase();
+  return first || null;
 }
