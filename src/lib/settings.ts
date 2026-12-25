@@ -97,7 +97,10 @@ export function setBooleanSetting(
 /** Exact host only. `www.example.com` and `example.com` are different sites. */
 export function normalizeHost(host: string): string | null {
   const trimmed = host.trim().replace(/\.$/, '');
-  if (!trimmed || trimmed.length > 253 || /[\s/@\\*]/.test(trimmed)) return null;
+  if (!trimmed || trimmed.length > 253) return null;
+  const fast = asciiHost(trimmed);
+  if (fast) return fast;
+  if (/[\s/@\\*]/.test(trimmed)) return null;
   const literal = trimmed.startsWith('[') ? trimmed : trimmed.includes(':') ? `[${trimmed}]` : trimmed;
   try {
     const parsed = new URL(`http://${literal}/`);
@@ -108,6 +111,49 @@ export function normalizeHost(host: string): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Cheap path for ordinary DNS names. Numeric and hex labels stay on the URL
+ * parser so IPv4 shorthand such as `123` and `0x7f.1` keeps the same result.
+ */
+function asciiHost(trimmed: string): string | null {
+  let labelStart = 0;
+  let ipv4ish = true;
+  for (let index = 0; index <= trimmed.length; index += 1) {
+    const code = index === trimmed.length ? 46 : trimmed.charCodeAt(index);
+    if (code === 46) {
+      if (index === labelStart) ipv4ish = false;
+      else if (ipv4ish && !ipv4Label(trimmed, labelStart, index)) ipv4ish = false;
+      labelStart = index + 1;
+      continue;
+    }
+    const digit = code >= 48 && code <= 57;
+    const letter = (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
+    if (!digit && !letter && code !== 45 && code !== 95) return null;
+  }
+  if (ipv4ish) return null;
+  return trimmed.toLowerCase();
+}
+
+function ipv4Label(value: string, start: number, end: number): boolean {
+  if (end - start >= 2 && value.charCodeAt(start) === 48) {
+    const marker = value.charCodeAt(start + 1);
+    if (marker === 120 || marker === 88) {
+      if (end === start + 2) return false;
+      for (let index = start + 2; index < end; index += 1) {
+        const code = value.charCodeAt(index);
+        const hex = (code >= 48 && code <= 57) || (code >= 65 && code <= 70) || (code >= 97 && code <= 102);
+        if (!hex) return false;
+      }
+      return true;
+    }
+  }
+  for (let index = start; index < end; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code < 48 || code > 57) return false;
+  }
+  return end > start;
 }
 
 export function hostMatchPattern(host: string): string | null {

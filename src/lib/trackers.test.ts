@@ -118,4 +118,19 @@ describe('tracking parameter rules', () => {
   it('removes every rule when cleaning is off and no site opts in', () => {
     expect(trackerRules(setBooleanSetting(defaultSettings(), 'stripTrackers', false))).toEqual([]);
   });
+
+  it('keeps nested subdomain overrides when many unrelated hosts are stored', () => {
+    let settings = defaultSettings();
+    for (let i = 0; i < 40; i += 1) settings = setTrackerHost(settings, `other${i}.example`, false);
+    settings = setTrackerHost(settings, 'news.example', false);
+    settings = setTrackerHost(settings, 'www.news.example', true);
+    const rules = trackerRules(settings);
+    const nested = rules.filter((rule) => rule.id >= NESTED_TRACKER_RULE_ID_BASE && rule.id < NESTED_SHARE_RULE_ID_BASE);
+    expect(nested.length).toBe(TRACKER_PARAMS.length);
+    for (const rule of nested) expect(rule.condition.requestDomains).toEqual(['www.news.example']);
+    const global = tracker(rules);
+    expect(global[0]?.condition.excludedRequestDomains).toEqual(
+      expect.arrayContaining(['news.example', 'other0.example', 'other39.example']),
+    );
+  });
 });

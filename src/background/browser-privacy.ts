@@ -27,8 +27,11 @@ export async function applyPrivacySettings(
     for (const [toggle, states] of grouped) controls[toggle] = aggregateControls(states);
     return controls;
   }
-  for (const write of privacyWrites(settings)) {
-    const result = await applyWrite(write);
+  const writes = privacyWrites(settings);
+  const results = await Promise.all(writes.map((write) => applyWrite(write)));
+  for (let index = 0; index < writes.length; index += 1) {
+    const write = writes[index]!;
+    const result = results[index]!;
     const list = grouped.get(write.toggle) ?? [];
     list.push(result);
     grouped.set(write.toggle, list);

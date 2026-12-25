@@ -4,12 +4,10 @@
  * Placeholders are written {name}. src/lib/i18n.test.ts checks every t() and plural() string has French.
  */
 import { FR } from './i18n.fr';
+import { detectLocale, type Locale } from './locale';
 
-export type Locale = 'en' | 'fr';
-
-export function detectLocale(language: string | undefined): Locale {
-  return typeof language === 'string' && /^fr(?:-|$)/i.test(language) ? 'fr' : 'en';
-}
+export type { Locale };
+export { detectLocale };
 
 let current: Locale = detectLocale(typeof navigator === 'undefined' ? undefined : navigator.language);
 

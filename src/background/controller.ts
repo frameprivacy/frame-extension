@@ -45,7 +45,7 @@ import { applyPrivacySettings } from './browser-privacy';
 import { applyHeaderRules } from './network';
 import { applyPageScripts } from './page-scripts';
 import { clearSite } from './forget-site';
-import { clearSession, loadSession, loadSettings, saveSession, saveSettings } from './store';
+import { clearSession, loadSession, loadSettings, loadSettingsAndSession, saveSession, saveSettings } from './store';
 import { hasSiteAccess } from './site-access';
 import { siteAccessControls } from '../lib/site-access';
 import { hasAliasScope } from '../lib/aliases';
@@ -156,10 +156,10 @@ async function handle(message: ExtensionMessage): Promise<UiState> {
 
 async function getState(): Promise<UiState> {
   siteNotice = null;
-  const settings = await loadSettings();
-  const session = await refreshedSession(await loadSession());
-  await applyAll(settings);
-  return uiState(settings, session);
+  const stored = await loadSettingsAndSession();
+  const session = await refreshedSession(stored.session);
+  await applyAll(stored.settings);
+  return uiState(stored.settings, session);
 }
 
 async function setSetting(id: unknown, value: unknown): Promise<UiState> {

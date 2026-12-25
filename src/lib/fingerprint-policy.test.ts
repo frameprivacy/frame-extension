@@ -43,6 +43,9 @@ describe('fingerprint policy', () => {
   it('reads the first font family and keeps a short common list', () => {
     expect(primaryFontFamily('italic bold 16px/1.2 "Times New Roman", serif')).toBe('times new roman');
     expect(primaryFontFamily('12px Arial')).toBe('arial');
+    expect(primaryFontFamily('')).toBeNull();
+    expect(primaryFontFamily("oblique 18px 'Comic Sans MS', cursive")).toBe('comic sans ms');
+    expect(primaryFontFamily('14px/1.4 Helvetica Neue, Arial, sans-serif')).toBe('helvetica neue');
     expect(isCommonFont('arial')).toBe(true);
     expect(isCommonFont('Comic Sans MS')).toBe(false);
     expect(hideFontCheck('comic sans ms', false)).toBe(true);
