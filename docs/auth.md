@@ -12,7 +12,7 @@ Privacy toggles work with no account. A stub build (`npm run dev:stub`, `npm run
 | --- | --- | --- |
 | Chrome, unpacked, from the public key in `src/lib/manifest.ts` | `mhemokfamnabliomlhigbkclcfcplfln` | `https://mhemokfamnabliomlhigbkclcfcplfln.chromiumapp.org/` |
 | Firefox | `86d25b817a984dadbf12ae6ae90c87df43543c41` | `https://86d25b817a984dadbf12ae6ae90c87df43543c41.extensions.allizom.org/` |
-| Safari (macOS, iOS), not live yet | `com.frameprivacy.safari.extension` | `https://frameprivacy.com/connect/safari` |
+| Safari (macOS, iOS) | `com.frameprivacy.safari.extension` | `https://frameprivacy.com/connect/safari` |
 
 Set the Chrome id as `FRAME_CHROME_EXTENSION_IDS`. Allow the Firefox id the same way.
 
@@ -106,7 +106,7 @@ Both tokens must start with `frx_`. The extension refuses anything else, so a we
 { "id": "user_123", "email": "ada@example.com", "name": "Ada", "plan": "plus" }
 ```
 
-`name` may be null. `plan` is `free`, `plus`, or `family`.
+`name` may be null. `plan` is `free`, `plus`, `household`, or `business`. Older payloads that send `family` are treated as Household.
 
 ## Exposure
 
@@ -193,7 +193,7 @@ Sign-in is **on** in the Safari build (`SAFARI_SIGN_IN_READY = true` in `src/lib
 3. **Return page.** Serve `/connect/safari` as a plain page: "You're signed in. You can close this tab." The extension closes the tab itself when it can. The URL carries the code, so the page must load no third-party scripts or analytics, send `Referrer-Policy: no-referrer` and `Cache-Control: no-store`, and never log the query string. The code is single-use, expires in a minute, and is useless without the PKCE verifier, which never leaves the extension.
 4. **`client=safari`.** Read it on `GET /connect` and as a JSON field on `POST /api/extension/token` (both grant types) and `POST /api/extension/revoke`, the same way as `client=firefox`.
 5. **Origin.** Safari extension fetches send `Origin: safari-web-extension://<per-install uuid>`. The uuid changes per install, like Firefox's. Allow any `safari-web-extension://` origin for the Safari client on `/api/extension/token`, `/revoke`, `/account`, `/exposure`, and `/api/aliases`. Account, exposure, and aliases stay Bearer-only.
-6. Then flip `SAFARI_SIGN_IN_READY` to `true` and ship a Safari build.
+6. Keep `SAFARI_SIGN_IN_READY` at `true` in `src/lib/extension-ids.ts`. Set it back to `false` only if these website rules are withdrawn.
 
 Safari only shows an extension a tab's address on sites it is allowed on, so the *Sign in* click also asks Safari for access to `https://frameprivacy.com/*`. If that's declined, the popup says to allow Frame on frameprivacy.com and try again.
 

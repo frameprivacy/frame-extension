@@ -1,12 +1,12 @@
 import { expiresAtFromSeconds } from '../auth';
 import { FrameApiError, messageForApiError } from './errors';
-import type { AuthorizeInput, ExposureArea, FrameAccount, FrameExposure, FramePlan, TokenSet } from './types';
+import { parsePlan, type AuthorizeInput, type ExposureArea, type FrameAccount, type FrameExposure, type TokenSet } from './types';
 import { t } from '../i18n';
 
 export const FRAME_ORIGIN = 'https://frameprivacy.com';
 /** `aliases` is opt-in on the site, so the extension asks for it by name. */
 export const FRAME_SCOPE = 'account exposure aliases';
-export const AUTHORIZE_PATH = '/connect';
+const AUTHORIZE_PATH = '/connect';
 export const TOKEN_PATH = '/api/extension/token';
 export const REVOKE_PATH = '/api/extension/revoke';
 export const ACCOUNT_PATH = '/api/extension/account';
@@ -88,13 +88,6 @@ function parseName(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
   return trimmed ? trimmed : null;
-}
-
-function parsePlan(value: unknown): FramePlan | null {
-  if (value === 'free' || value === 'plus' || value === 'household' || value === 'business') return value;
-  // Older builds and sessions used 'family' for the Household plan.
-  if (value === 'family') return 'household';
-  return null;
 }
 
 function parseMonth(value: unknown): string | null {

@@ -67,7 +67,7 @@ export interface HeaderRule {
   };
 }
 
-export function gpcRule(target: BrowserTarget = 'chrome'): HeaderRule {
+function gpcRule(target: BrowserTarget = 'chrome'): HeaderRule {
   return {
     id: GPC_RULE_ID,
     priority: 1,
@@ -82,7 +82,7 @@ export function gpcRule(target: BrowserTarget = 'chrome'): HeaderRule {
   };
 }
 
-export function referrerRule(): HeaderRule {
+function referrerRule(): HeaderRule {
   return {
     id: REFERRER_RULE_ID,
     priority: 1,

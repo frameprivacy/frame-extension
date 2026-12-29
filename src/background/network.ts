@@ -8,7 +8,7 @@ import { t } from '../lib/i18n';
 
 const HEADER_ERROR = t('Could not update header rules.');
 const TRACKER_ERROR = t('Could not update tracking-link rules.');
-export const RESPONSE_HEADERS_UNAVAILABLE = t('Safari doesn’t let extensions change response headers, so Frame can’t set a Referrer-Policy here.');
+const RESPONSE_HEADERS_UNAVAILABLE = t('Safari doesn’t let extensions change response headers, so Frame can’t set a Referrer-Policy here.');
 
 export async function applyHeaderRules(settings: Settings): Promise<{
   sendGpc: ControlState;

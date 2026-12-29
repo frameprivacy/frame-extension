@@ -22,7 +22,6 @@
   --switch-on-knob: #0a0a0a;
   --header-bg: #0a0a0a;
   --input-edge: rgba(242, 241, 238, 0.42);
-  --ring-track: rgba(242, 241, 238, 0.12);
   --ring-empty: rgba(242, 241, 238, 0.58);
   --bar-track: rgba(242, 241, 238, 0.08);
   --link: rgba(242, 241, 238, 0.78);
@@ -54,7 +53,6 @@
     --switch-on-knob: #f2f1ee;
     --header-bg: #f2f1ee;
     --input-edge: rgba(10, 10, 10, 0.5);
-    --ring-track: rgba(10, 10, 10, 0.12);
     --ring-empty: rgba(10, 10, 10, 0.58);
     --bar-track: rgba(10, 10, 10, 0.08);
     --link: rgba(10, 10, 10, 0.78);
@@ -332,10 +330,8 @@ button:disabled {
   text-transform: uppercase;
 }
 
-.score-caption,
 .who-mail,
-.hint,
-.meta {
+.hint {
   color: var(--muted);
 }
 
@@ -387,11 +383,6 @@ button:disabled {
   margin-top: 8px;
 }
 
-.chip-ok {
-  color: var(--ok);
-  border-color: color-mix(in srgb, var(--ok) 45%, transparent);
-}
-
 .chip-warn {
   color: var(--warning);
   border-color: color-mix(in srgb, var(--warning) 45%, transparent);
@@ -400,10 +391,6 @@ button:disabled {
 .chip-critical {
   color: var(--critical);
   border-color: color-mix(in srgb, var(--critical) 45%, transparent);
-}
-
-.chip-steel {
-  color: var(--steel);
 }
 
 .areas {
@@ -442,12 +429,6 @@ button:disabled {
   border-radius: 999px;
   background: linear-gradient(90deg, #8c99b4, #e7eefc);
   transition: width 1600ms cubic-bezier(0.22, 1, 0.36, 1) 250ms;
-}
-
-.meta {
-  margin: 12px 0 0;
-  font-size: 13px;
-  line-height: 1.4;
 }
 
 .preview {
@@ -723,13 +704,6 @@ button.text-link {
   min-width: min(100%, 10rem);
   font-weight: 500;
   overflow-wrap: anywhere;
-}
-
-.pill {
-  flex: 0 0 auto;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 400;
 }
 
 .hosts li .text-link {

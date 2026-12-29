@@ -155,7 +155,7 @@ const SAFARI_WHY: Record<string, string> = {
 /**
  * The permissions this build asks for, with why. Safari's build has no
  * privacy, identity, or browsingData permission (Safari has none of those APIs),
- * and it only talks to frameprivacy.com once sign-in is available there.
+ * and it talks to frameprivacy.com when sign-in is available.
  */
 /** The permission name as shown. Only the host access entry is prose; the rest are API names. */
 export function permissionLabel(name: string): string {

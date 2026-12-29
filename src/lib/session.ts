@@ -1,4 +1,4 @@
-import type { FrameAccount, FrameExposure, FramePlan, TokenSet } from './frame/types';
+import { parsePlan, type FrameAccount, type FrameExposure, type TokenSet } from './frame/types';
 import type { PublicAccount } from './messages';
 
 export interface StoredSession {
@@ -42,7 +42,7 @@ export function parseStoredSession(value: unknown): StoredSession | null {
       id: accountRecord.id,
       email: accountRecord.email,
       name: storedName(accountRecord),
-      plan: storedPlan(accountRecord.plan),
+      plan: parsePlan(accountRecord.plan),
     },
     exposure: parseStoredExposure(raw.exposure),
   };
@@ -61,13 +61,6 @@ export function toPublicAccount(session: StoredSession, preview: boolean): Publi
 function storedName(account: Record<string, unknown>): string | null {
   if (typeof account.name === 'string' && account.name.trim()) return account.name.trim();
   if (typeof account.displayName === 'string' && account.displayName.trim()) return account.displayName.trim();
-  return null;
-}
-
-function storedPlan(value: unknown): FramePlan | null {
-  if (value === 'free' || value === 'plus' || value === 'household' || value === 'business') return value;
-  // Older builds and sessions used 'family' for the Household plan.
-  if (value === 'family') return 'household';
   return null;
 }
 

@@ -5,14 +5,14 @@ import { buildAuthorizeUrl, FRAME_SCOPE } from './parse';
 import type { CreateAliasInput, ExchangeInput, FrameAccount, FrameClient, FrameExposure, TokenSet } from './types';
 import { t } from '../i18n';
 
-export const STUB_ACCOUNT: FrameAccount = {
+const STUB_ACCOUNT: FrameAccount = {
   id: 'user_preview',
   email: 'ada@example.com',
   name: 'Ada',
   plan: 'plus',
 };
 
-export const STUB_EXPOSURE: FrameExposure = {
+const STUB_EXPOSURE: FrameExposure = {
   month: '2026-10',
   score: 72,
   areas: [

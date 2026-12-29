@@ -12,7 +12,7 @@ import { OPTIONAL_DATA_COLLECTION } from './data-consent';
  * Unpacked id: mhemokfamnabliomlhigbkclcfcplfln
  * Redirect: https://mhemokfamnabliomlhigbkclcfcplfln.chromiumapp.org/
  */
-export const CHROMIUM_PUBLIC_KEY =
+const CHROMIUM_PUBLIC_KEY =
   'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4bddCEanjM6EsuGohULcktJrh6KSeeNVWuVovgicIyfEqDtzagh56vJ7qYFMDPUX9HmtoSe2MBaZNGiNc+Albp9DDCGWO308cd3uA/5dh3C/Q2KJ6dUfLx86dwGpS804p5rTCIupYQvLLMjO9nBRlClpR5B/VCoUJR/4jD7GyXZ20Q26F71zoL9xbd+H794+/SnTkbml1Pm/DkUMbpEnz8o7Xz0fcgC1SY0YHJX97SoovK65EVOdN88nNBBo18qfCvek+WsPJ6VkF/fvY4fimSfk/fUosWpo66EEUbI7/hes/W4PbHQuxxxuyuKg/FzxEe2ZtLk6nzf/L2JInMSeuwIDAQAB';
 
 const ICONS = {

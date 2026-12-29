@@ -2,10 +2,10 @@ import { hostMatchPattern, type Settings } from './settings';
 
 export const GPC_SCRIPT_ID = 'frame-gpc';
 export const FINGERPRINT_SCRIPT_ID = 'frame-fingerprint';
-export const GPC_SCRIPT_FILE = 'content-scripts/gpc.js';
-export const FINGERPRINT_SCRIPT_FILE = 'content-scripts/fingerprint.js';
+const GPC_SCRIPT_FILE = 'content-scripts/gpc.js';
+const FINGERPRINT_SCRIPT_FILE = 'content-scripts/fingerprint.js';
 export const ALIAS_SCRIPT_ID = 'frame-aliases';
-export const ALIAS_SCRIPT_FILE = 'content-scripts/aliases.js';
+const ALIAS_SCRIPT_FILE = 'content-scripts/aliases.js';
 
 const PAGE_MATCHES = ['http://*/*', 'https://*/*'];
 
@@ -41,7 +41,7 @@ export function fingerprintMatchPatterns(settings: Settings): string[] {
   return patterns;
 }
 
-export function fingerprintExcludePatterns(settings: Settings): string[] {
+function fingerprintExcludePatterns(settings: Settings): string[] {
   if (!settings.fingerprintProtection) return [];
   const patterns: string[] = [];
   for (const [host, enabled] of Object.entries(settings.fingerprintHosts)) {

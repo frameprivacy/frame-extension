@@ -2,7 +2,7 @@ import { normalizeHost } from './settings';
 import { plural, t } from './i18n';
 
 /** How many hosts one clear will cover. The open site is always first. */
-export const MAX_FORGET_HOSTS = 50;
+const MAX_FORGET_HOSTS = 50;
 
 export interface ForgetTarget {
   host: string;

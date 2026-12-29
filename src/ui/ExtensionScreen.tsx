@@ -406,7 +406,6 @@ function planLabel(plan: NonNullable<PublicAccount['plan']>): string {
   return t('Free');
 }
 
-
 function SiteCard({
   host,
   restricted,

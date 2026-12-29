@@ -2,6 +2,13 @@ import type { Alias, AliasList, AliasPatch } from '../aliases';
 
 export type FramePlan = 'free' | 'plus' | 'household' | 'business';
 
+/** Maps a plan from the API or stored session. Older payloads used `family` for Household. */
+export function parsePlan(value: unknown): FramePlan | null {
+  if (value === 'free' || value === 'plus' || value === 'household' || value === 'business') return value;
+  if (value === 'family') return 'household';
+  return null;
+}
+
 export interface TokenSet {
   accessToken: string;
   refreshToken: string;

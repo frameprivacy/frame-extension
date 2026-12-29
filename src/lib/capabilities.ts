@@ -85,7 +85,7 @@ export function detectCapabilities(target: BrowserTarget, apis: BrowserApis = {}
 }
 
 /** Settings that only exist on the `privacy` API. */
-export const PRIVACY_SETTING_IDS = [
+const PRIVACY_SETTING_IDS = [
   'protectWebRtc',
   'blockThirdPartyCookies',
   'disableAdPrivacyApis',
