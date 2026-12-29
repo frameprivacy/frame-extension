@@ -1,5 +1,4 @@
 import type { BrowserTarget } from './platform';
-import type { Alias, AliasList } from './aliases';
 import type { ControlState } from './control';
 import type { FrameExposure, FramePlan } from './frame/types';
 import type { BooleanSettingId, Settings } from './settings';
@@ -23,7 +22,7 @@ export interface UiState {
   tab: { host: string | null; restricted: boolean };
   /** Which build this is. The UI words a few things differently for Safari. */
   browser: BrowserTarget;
-  /** False when this build doesn't offer Frame sign-in (Safari, until the site allows it). */
+  /** False when this build doesn't offer Frame sign-in. */
   signInAvailable: boolean;
   siteNotice: SiteNotice | null;
   /** Signed out, signed in without the aliases scope, or ready to use aliases. */
@@ -74,10 +73,6 @@ export type AliasMessage =
 export type AliasResult<T> =
   | { ok: true; data: T }
   | { ok: false; error: string; code: string | null; reconnect: boolean };
-
-export type AliasListResult = AliasResult<AliasList & { site: string | null }>;
-export type AliasOneResult = AliasResult<Alias>;
-export type AliasDeleteResult = AliasResult<{ id: string }>;
 
 /** What a web page's alias menu gets: enough to show and fill an alias, nothing more. */
 export interface PageAlias {

@@ -5,7 +5,7 @@ export function Chip({
   tone = 'neutral',
 }: {
   children: ReactNode;
-  tone?: 'neutral' | 'ok' | 'warn' | 'critical' | 'steel';
+  tone?: 'neutral' | 'warn' | 'critical';
 }) {
   return <span className={`chip chip-${tone}`}>{children}</span>;
 }

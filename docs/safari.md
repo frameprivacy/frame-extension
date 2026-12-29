@@ -13,11 +13,11 @@ Checked against Apple's Safari web extension docs and MDN's browser compatibilit
 | Global Privacy Control | Yes | `Sec-GPC: 1` with a declarativeNetRequest request-header rule (Safari 16.4+), and `navigator.globalPrivacyControl` from a main-world script. |
 | Clean tracking links | Yes | declarativeNetRequest redirect with `queryTransform.removeParams` (Safari 15.4+). Per-site exceptions use `requestDomains`/`excludedRequestDomains` (16.4+). |
 | Fingerprinting protection | Yes | `scripting.registerContentScripts` with `world: 'MAIN'` at `document_start` (16.4+). |
-| Email aliases (signed in) | Yes, once sign-in is on | Same content script as Chrome and Firefox. Needs a Frame account, see *Sign-in* below. |
+| Email aliases (signed in) | Yes | Same content script as Chrome and Firefox. Needs a Frame account, see *Sign-in* below. |
 | Forget this site | Partly | Safari has no `browsingData` API. Frame removes the site's cookies with the `cookies` API, and clears local storage, session storage, IndexedDB, the Cache API, and service workers from inside the site's **open** tabs. It can't clear the HTTP cache, or storage for a site that has no open tab, and the result message says so. On Safari before 18, `cookies.getAll` can't see `HttpOnly` cookies, so those stay. |
 | Trim cross-site referrers | **No** | Safari's declarativeNetRequest has no `responseHeaders` action, so Frame can't set `Referrer-Policy`. Safari already trims cross-site referrers to the origin by default. |
 | WebRTC IP leak protection, third-party cookies, hyperlink auditing, network prediction, Do Not Track, search suggestions, ad topics, error reports | **No** | Safari has no `privacy` API, so an extension can't read or change these. Safari's own settings cover some of it: *Prevent cross-site tracking* (on by default, blocks third-party cookies) and *Hide IP address* (Settings › Privacy). Frame shows these toggles under *Not offered by this browser*. |
-| Privacy Score sign-in | Yes | Safari has no `identity` API, so there's no `launchWebAuthFlow`. The Safari build signs in through a normal tab instead (below). Controlled by `SAFARI_SIGN_IN_READY` in `src/lib/extension-ids.ts`. |
+| Privacy Score sign-in | Yes | Safari has no `identity` API, so there's no `launchWebAuthFlow`. The Safari build signs in through a normal tab instead (below). `SAFARI_SIGN_IN_READY` in `src/lib/extension-ids.ts` is on. Set it to `false` only to hide the button. |
 
 Header rules list only resource types WebKit knows (`csp_report` and `object` are dropped for Safari), otherwise Safari rejects the whole rule.
 
@@ -97,7 +97,7 @@ To debug, use Develop › Web Extension Background Content › Frame on the Mac,
 One app record can carry both platforms. In App Store Connect:
 
 1. Create the app: name *Frame Privacy*, bundle id `com.frameprivacy.safari`, platforms macOS and iOS, SKU `frame-safari`.
-2. Privacy: *Data Not Collected* is accurate for the extension with no account. When Safari sign-in is turned on, declare what the signed-in features use, matching [PRIVACY.md](../PRIVACY.md): contact info (email) and identifiers linked to the user, for app functionality only, no tracking.
+2. Privacy: *Data Not Collected* is accurate for the extension with no account. With sign-in on, declare what the signed-in features use, matching [PRIVACY.md](../PRIVACY.md): contact info (email) and identifiers linked to the user, for app functionality only, no tracking.
 3. Privacy policy URL `https://frameprivacy.com/privacy`, support URL `https://frameprivacy.com/help`.
 4. Screenshots: Mac (1280×800 or larger), iPhone 6.9" and iPad 13". Show the popup in Safari.
 5. Review notes: say it's a Safari extension, how to turn it on, that no account is needed, and which protections Safari can't offer.
@@ -106,10 +106,6 @@ One app record can carry both platforms. In App Store Connect:
 
 After each release, also update the README install table with the App Store link.
 
-## Turning sign-in on for Safari
+## Safari sign-in
 
-Only after the website changes in [auth.md](auth.md#safari) are live:
-
-1. Set `SAFARI_SIGN_IN_READY = true` in `src/lib/extension-ids.ts`.
-2. `npm test` (the manifest description and permission list change with it), `npm run build:safari`, rebuild in Xcode, and sign in on a Mac and an iPhone.
-3. Update the App Store privacy label (step 2 above) and ship a new version.
+Sign-in is on in the Safari build (`SAFARI_SIGN_IN_READY = true` in `src/lib/extension-ids.ts`). The website still has to allow the Safari client, as listed in [auth.md](auth.md#safari). Set the flag back to `false` only if those website rules are withdrawn: the popup then hides the button, the Safari listing description drops the account mention, and `npm test` covers both states.

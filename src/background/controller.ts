@@ -58,9 +58,9 @@ const client = createFrameClient();
 const target = browserTarget(import.meta.env.BROWSER);
 const capabilities = detectCapabilities(target, browser);
 const canSignIn = signInAvailable(target, SAFARI_SIGN_IN_READY) && capabilities.signIn !== 'none';
-export const SAFARI_SIGN_IN_UNAVAILABLE = t('Sign-in isn’t available in Safari yet. Every protection works without an account.');
-export const DATA_CONSENT_NEEDED = t('Sign-in needs your OK for Frame to send sign-in and alias data. Choose Sign in and allow it.');
-export const SAFARI_NEEDS_SITE_ACCESS =
+const SAFARI_SIGN_IN_UNAVAILABLE = t('Sign-in isn’t available in Safari yet. Every protection works without an account.');
+const DATA_CONSENT_NEEDED = t('Sign-in needs your OK for Frame to send sign-in and alias data. Choose Sign in and allow it.');
+const SAFARI_NEEDS_SITE_ACCESS =
   t('Allow Frame on frameprivacy.com so Safari lets it finish sign-in, then try again.');
 const EXPOSURE_TTL_MS = 5 * 60 * 1000;
 
@@ -409,9 +409,9 @@ async function applyAll(settings: Settings): Promise<void> {
       siteAccess,
       settings,
       {
-      sendGpc: aggregateControls([headers.sendGpc, scripts.sendGpc]),
-      trimReferrers: headers.trimReferrers,
-      fingerprintProtection: scripts.fingerprintProtection,
+        sendGpc: aggregateControls([headers.sendGpc, scripts.sendGpc]),
+        trimReferrers: headers.trimReferrers,
+        fingerprintProtection: scripts.fingerprintProtection,
         stripTrackers: headers.stripTrackers,
       },
       target,

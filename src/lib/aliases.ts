@@ -1,12 +1,8 @@
 import { NETWORK_ERROR, SESSION_ENDED } from './frame/errors';
 import { normalizeHost } from './settings';
 import { t } from './i18n';
-import { looksLikeEmailField, type FieldHints } from './email-field';
-
-export { looksLikeEmailField, type FieldHints };
-
 /** One site an alias was used on. Times are ISO strings from the Frame API. */
-export interface AliasUsage {
+interface AliasUsage {
   site: string;
   firstSeenAt: string;
   lastSeenAt: string;
@@ -44,9 +40,9 @@ export interface AliasPatch {
   label?: string | null;
 }
 
-export const ALIAS_SCOPE = 'aliases';
+const ALIAS_SCOPE = 'aliases';
 export const ALIAS_LABEL_MAX = 80;
-export const ALIAS_MAX = 100;
+const ALIAS_MAX = 100;
 export const ALIAS_SITES_MAX = 50;
 
 /** The extension asks for this. `aliases` is only granted when asked for. */
@@ -165,7 +161,7 @@ function asRecord(value: unknown): Record<string, unknown> | null {
   return value as Record<string, unknown>;
 }
 
-export const ALIAS_RECONNECT = t('Frame needs your OK to manage email aliases. Sign in again to allow it.');
+const ALIAS_RECONNECT = t('Frame needs your OK to manage email aliases. Sign in again to allow it.');
 
 /** True when the fix is to sign in again and approve the aliases scope. */
 export function needsReconnect(status: number | null, code: string | null): boolean {

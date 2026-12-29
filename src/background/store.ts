@@ -2,8 +2,8 @@ import { browser } from 'wxt/browser';
 import { parseStoredSession, type StoredSession } from '../lib/session';
 import { parseSettings, type Settings } from '../lib/settings';
 
-export const SETTINGS_KEY = 'settings';
-export const SESSION_KEY = 'session';
+const SETTINGS_KEY = 'settings';
+const SESSION_KEY = 'session';
 
 export async function loadSettings(): Promise<Settings> {
   const stored = await browser.storage.local.get(SETTINGS_KEY);

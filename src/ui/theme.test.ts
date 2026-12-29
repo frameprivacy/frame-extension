@@ -15,12 +15,8 @@ function parse(value: string): Rgba {
   return [r, g, b, a];
 }
 
-function block(source: string): string {
-  return source;
-}
-
 function token(name: string, source = css): Rgba {
-  const match = block(source).match(new RegExp(`--${name}:\\s*([^;]+);`));
+  const match = source.match(new RegExp(`--${name}:\\s*([^;]+);`));
   if (match?.[1]) return parse(match[1].trim());
   if (source !== css) return token(name, css);
   throw new Error(`Missing --${name}`);

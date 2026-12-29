@@ -165,7 +165,7 @@ function hasParent(host: string, parents: Set<string>): boolean {
 }
 
 /** A declarativeNetRequest domain: lowercase hostname, no IPv6, no port. */
-export function dnrDomain(host: string): string | null {
+function dnrDomain(host: string): string | null {
   const normalized = normalizeHost(host);
   if (!normalized || !/^[a-z0-9.-]+$/.test(normalized)) return null;
   if (normalized.startsWith('.') || normalized.endsWith('.') || normalized.includes('..')) return null;

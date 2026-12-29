@@ -1,4 +1,4 @@
-export const BOOLEAN_SETTING_IDS = [
+const BOOLEAN_SETTING_IDS = [
   'protectWebRtc',
   'blockThirdPartyCookies',
   'sendGpc',

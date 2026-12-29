@@ -4,14 +4,13 @@ import {
   aliasSite,
   cleanLabel,
   hasAliasScope,
-  looksLikeEmailField,
   needsReconnect,
   parseAliasEnvelope,
   parseAliasList,
   sortForSite,
   usedOn,
-  type FieldHints,
 } from './aliases';
+import { looksLikeEmailField, type FieldHints } from './email-field';
 import { FRAME_SCOPE } from './frame/parse';
 
 const ALIAS = {

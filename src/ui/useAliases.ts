@@ -7,7 +7,7 @@ import { t } from '../lib/i18n';
 type ListData = AliasList & { site: string | null };
 type Failure = Extract<AliasResult<unknown>, { ok: false }>;
 
-export async function callAlias<T>(message: AliasMessage): Promise<AliasResult<T>> {
+async function callAlias<T>(message: AliasMessage): Promise<AliasResult<T>> {
   try {
     const response: unknown = await browser.runtime.sendMessage(message);
     if (response && typeof response === 'object' && 'ok' in response) return response as AliasResult<T>;

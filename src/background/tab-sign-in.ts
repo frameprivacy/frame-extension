@@ -8,14 +8,14 @@ function area() {
   return browser.storage.session ?? browser.storage.local;
 }
 
-export async function loadPendingSignIn(): Promise<PendingSignIn | null> {
+async function loadPendingSignIn(): Promise<PendingSignIn | null> {
   const stored = await area().get(PENDING_KEY);
   const pending = readPendingSignIn(stored[PENDING_KEY]);
   if (!pending && stored[PENDING_KEY] !== undefined) await clearPendingSignIn();
   return pending;
 }
 
-export async function savePendingSignIn(pending: PendingSignIn): Promise<void> {
+async function savePendingSignIn(pending: PendingSignIn): Promise<void> {
   await area().set({ [PENDING_KEY]: pending });
 }
 
